@@ -135,6 +135,151 @@ tbody tr:last-child td{border-bottom:0}
  th,td{padding:9px 7px}
 }
 
+
+/* ===== Segunda propuesta visual: azul acero y degradado azul-blanco ===== */
+:root{
+ --bg:#edf4fc;--card:#ffffff;--tx:#18283b;--mu:#62748a;--bd:#d6e2f0;
+ --ac:#386b9f;--gr:#21845a;--bar:#e4ad49;--em:#21845a;--acx:#ffffff;
+ --wa:#a96b20;--rd:#b83e46;color-scheme:light;
+}
+html{min-height:100%;background:#edf4fc}
+body{
+ min-height:100vh;
+ background:linear-gradient(135deg,#dceaff 0%,#f7faff 42%,#ffffff 72%,#e8f1fc 100%);
+ background-attachment:fixed;
+ color:var(--tx);
+}
+main{max-width:1200px;padding-top:24px}
+nav{
+ background:rgba(245,249,255,.84);
+ border-bottom:1px solid rgba(139,166,197,.32);
+ box-shadow:0 8px 24px rgba(49,82,119,.06);
+ backdrop-filter:blur(16px);
+}
+nav button{
+ background:linear-gradient(180deg,#ffffff 0%,#eaf1f9 100%);
+ border:1px solid #c4d3e5;
+ color:#304c6b;
+ box-shadow:0 2px 5px rgba(35,66,102,.07),inset 0 1px 0 rgba(255,255,255,.9);
+}
+nav button.on{
+ background:linear-gradient(180deg,#6e96bd 0%,#3c6894 48%,#294e75 100%);
+ color:#fff;border-color:#315a83;
+ box-shadow:0 5px 13px rgba(41,78,117,.24),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.card,.stat{
+ background:rgba(255,255,255,.92);
+ border:1px solid rgba(202,218,237,.9);
+ box-shadow:0 8px 26px rgba(43,76,112,.075),0 1px 2px rgba(43,76,112,.04);
+}
+.stat{background:rgba(255,255,255,.88)}
+.rt{
+ background:rgba(255,255,255,.78);
+ border-color:#d6e2f0;
+ box-shadow:0 3px 12px rgba(43,76,112,.045);
+}
+input,select{
+ background:rgba(255,255,255,.96);
+ border-color:#cbd9e9;
+}
+input:focus,select:focus{
+ border-color:#5f88b2;
+ box-shadow:0 0 0 3px rgba(75,119,164,.16);
+}
+button.b{
+ color:#fff;
+ background:linear-gradient(180deg,#83a8cc 0%,#527fa9 45%,#355f88 100%);
+ border:1px solid #315a83;
+ box-shadow:0 4px 10px rgba(39,78,119,.20),inset 0 1px 0 rgba(255,255,255,.34);
+ text-shadow:0 1px 1px rgba(18,42,68,.22);
+}
+button.b:hover{
+ background:linear-gradient(180deg,#91b4d5 0%,#5b89b4 45%,#3b6892 100%);
+}
+button.s{
+ background:linear-gradient(180deg,#fff 0%,#edf3fa 100%);
+ border-color:#c7d6e7;color:#385674;
+}
+.th{
+ background:linear-gradient(180deg,#fff 0%,#eaf1f9 100%);
+ border-color:#c8d8e9;color:#385674;
+}
+.t{
+ background:rgba(255,255,255,.88);
+ border-color:#d6e2f0;
+}
+th{background:#edf3fa;color:#536a83}
+.tag{background:rgba(255,255,255,.72)}
+.al{background:rgba(255,255,255,.9)}
+.toast{
+ background:rgba(255,255,255,.97);
+ box-shadow:0 12px 32px rgba(35,63,94,.18);
+}
+.sale-stock-info .valor{
+ background:#e9f2fc;border-color:#c6d9ee;color:#294d72;
+}
+.sale-stock-info .valor.sin{
+ background:#fff0f1;border-color:#e8b9be;color:#a32f3b;
+}
+:root[data-theme="dark"]{
+ --bg:#111d2b;--card:#1a2a3d;--tx:#e8f0fa;--mu:#a6b8cc;--bd:#334a64;
+ --ac:#6e9bc8;--gr:#68c99a;--bar:#e6b75c;--em:#68c99a;--acx:#122033;
+ color-scheme:dark;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+  --bg:#111d2b;--card:#1a2a3d;--tx:#e8f0fa;--mu:#a6b8cc;--bd:#334a64;
+  --ac:#6e9bc8;--gr:#68c99a;--bar:#e6b75c;--em:#68c99a;--acx:#122033;
+  color-scheme:dark;
+ }
+}
+:root[data-theme="dark"] html{background:#111d2b}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] body{
+ background:linear-gradient(135deg,#101c2b 0%,#17283c 48%,#101b29 100%);
+ background-attachment:fixed;
+}
+:root[data-theme="dark"] nav{
+ background:rgba(18,31,47,.88);border-bottom-color:#30465f;
+}
+:root[data-theme="dark"] nav button{
+ background:linear-gradient(180deg,#263b53 0%,#1c3047 100%);
+ border-color:#3c5673;color:#d9e7f6;
+}
+:root[data-theme="dark"] nav button.on{
+ background:linear-gradient(180deg,#729bc2 0%,#426d99 55%,#31577f 100%);
+ color:#fff;border-color:#729bc2;
+}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .rt,
+:root[data-theme="dark"] .t,
+:root[data-theme="dark"] .al,
+:root[data-theme="dark"] .toast{
+ background:rgba(26,42,61,.94);border-color:#344c66;
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select{
+ background:#142337;border-color:#3a526d;color:#e8f0fa;
+}
+:root[data-theme="dark"] button.b{
+ background:linear-gradient(180deg,#779fc5 0%,#4e79a4 50%,#355d83 100%);
+ border-color:#6d94b9;color:#fff;
+}
+:root[data-theme="dark"] button.s,
+:root[data-theme="dark"] .th{
+ background:linear-gradient(180deg,#2b4058 0%,#1d3046 100%);
+ border-color:#405b78;color:#e0ebf7;
+}
+:root[data-theme="dark"] th{background:#21364d;color:#b9cadd}
+:root[data-theme="dark"] .sale-stock-info .valor{
+ background:#213b57;border-color:#3e6288;color:#e4effb;
+}
+@media(max-width:620px){
+ main{padding-top:16px}
+ body{background-attachment:scroll}
+}
+
 </style>
 </head>
 <body>
