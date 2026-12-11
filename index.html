@@ -502,6 +502,23 @@ th{background:#edf3fa;color:#536a83}
  }
 }
 
+
+/* Restaurar el fondo azul eléctrico solicitado para el tema oscuro. */
+:root[data-theme="dark"] body{
+ background:
+  radial-gradient(ellipse 88% 125% at 50% 50%,rgba(25,112,190,.43) 0%,rgba(25,91,157,.30) 32%,rgba(24,58,103,.16) 62%,rgba(16,28,43,0) 100%),
+  linear-gradient(90deg,#091a2d 0%,#102944 22%,#183657 50%,#102944 78%,#091a2d 100%) !important;
+ background-attachment:fixed !important;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]):not([data-theme="dark"]) body{
+  background:
+   radial-gradient(ellipse 88% 125% at 50% 50%,rgba(25,112,190,.43) 0%,rgba(25,91,157,.30) 32%,rgba(24,58,103,.16) 62%,rgba(16,28,43,0) 100%),
+   linear-gradient(90deg,#091a2d 0%,#102944 22%,#183657 50%,#102944 78%,#091a2d 100%) !important;
+  background-attachment:fixed !important;
+ }
+}
+
 </style>
 </head>
 <body>
