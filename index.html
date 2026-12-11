@@ -485,6 +485,23 @@ th{background:#edf3fa;color:#536a83}
  }
 }
 
+
+/* Restaurar el fondo anterior del tema oscuro, previo al último ajuste azul. */
+:root[data-theme="dark"] body{
+ background:
+  radial-gradient(ellipse 88% 125% at 50% 50%,rgba(16,185,129,.48) 0%,rgba(5,150,105,.34) 30%,rgba(16,85,75,.18) 58%,rgba(16,28,43,0) 100%),
+  linear-gradient(90deg,#0b1929 0%,#12243b 20%,#20334f 50%,#12243b 80%,#0b1929 100%) !important;
+ background-attachment:fixed !important;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]):not([data-theme="dark"]) body{
+  background:
+   radial-gradient(ellipse 88% 125% at 50% 50%,rgba(16,185,129,.48) 0%,rgba(5,150,105,.34) 30%,rgba(16,85,75,.18) 58%,rgba(16,28,43,0) 100%),
+   linear-gradient(90deg,#0b1929 0%,#12243b 20%,#20334f 50%,#12243b 80%,#0b1929 100%) !important;
+  background-attachment:fixed !important;
+ }
+}
+
 </style>
 </head>
 <body>
