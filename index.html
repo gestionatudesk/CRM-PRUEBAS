@@ -356,28 +356,22 @@ th{background:#edf3fa;color:#536a83}
 
 
 
-/* ===== Refinamiento del fondo: tema oscuro con centro más visible ===== */
-/* El tema claro conserva exactamente el degradado azul aprobado, sin blanco añadido. */
-:root:not([data-theme="dark"]) body{
- background:linear-gradient(90deg,#c4dcfb 0%,#eaf2fc 24%,#ffffff 50%,#eaf2fc 76%,#c4dcfb 100%) !important;
- background-attachment:fixed !important;
-}
-/* Diseño oscuro más moderno: azul a los lados, transición amplia y violeta-fucsia al centro. */
+/* ===== Refinamiento moderno del fondo oscuro: azul lateral y centro violeta-fucsia ===== */
+/* El tema claro se mantiene intacto; todos los cambios de este bloque son exclusivos del tema oscuro. */
 :root[data-theme="dark"] body{
  background:
-  radial-gradient(ellipse 78% 115% at 50% 50%,rgba(190,45,190,.34) 0%,rgba(116,43,151,.27) 34%,rgba(35,48,83,.12) 67%,rgba(16,28,43,0) 100%),
-  linear-gradient(90deg,#0d1928 0%,#14253d 22%,#26304f 50%,#14253d 78%,#0d1928 100%) !important;
+  radial-gradient(ellipse 88% 125% at 50% 50%,rgba(210,48,198,.58) 0%,rgba(157,54,183,.43) 30%,rgba(76,57,126,.22) 58%,rgba(16,28,43,0) 100%),
+  linear-gradient(90deg,#0b1929 0%,#12243b 20%,#20334f 50%,#12243b 80%,#0b1929 100%) !important;
  background-attachment:fixed !important;
 }
 @media(prefers-color-scheme:dark){
  :root:not([data-theme="light"]):not([data-theme="dark"]) body{
   background:
-   radial-gradient(ellipse 78% 115% at 50% 50%,rgba(190,45,190,.34) 0%,rgba(116,43,151,.27) 34%,rgba(35,48,83,.12) 67%,rgba(16,28,43,0) 100%),
-   linear-gradient(90deg,#0d1928 0%,#14253d 22%,#26304f 50%,#14253d 78%,#0d1928 100%) !important;
+   radial-gradient(ellipse 88% 125% at 50% 50%,rgba(210,48,198,.58) 0%,rgba(157,54,183,.43) 30%,rgba(76,57,126,.22) 58%,rgba(16,28,43,0) 100%),
+   linear-gradient(90deg,#0b1929 0%,#12243b 20%,#20334f 50%,#12243b 80%,#0b1929 100%) !important;
   background-attachment:fixed !important;
  }
 }
-
 </style>
 </head>
 <body>
