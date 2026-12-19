@@ -987,7 +987,7 @@ document.addEventListener("click",async e=>{
     const cat=clasCat();if(cat[k].some(x=>x!==old&&x.toLowerCase()===nn.toLowerCase())){alert("Ya existe una opción con ese nombre.");return}
     cat[k]=cat[k].filter(x=>x!==old);if(!cat[k].includes(nn))cat[k].push(nn);await put("cfg",Object.assign({id:"clas"},cat));
     for(const q of S.prod.filter(q=>q[k]===old))await put("prod",Object.assign({},q,{[k]:nn}));render()}
-  else if(a==="cdel"){const cu=curUser();if(!cu||cu.role!=="admin")return;const i=id.indexOf("|"),k=id.slice(0,i),old=id.slice(i+1),n=S.prod.filter(q=>q[k]===old).length;
+  else if(a==="cdel"){const cu=curUser();if(!cu||!["admin","maestro"].includes(cu.role))return;const i=id.indexOf("|"),k=id.slice(0,i),old=id.slice(i+1),n=S.prod.filter(q=>q[k]===old).length;
     if(!confirm("¿Eliminar «"+old+"»?"+(n?" "+n+" producto(s) la usan y quedarán sin ese dato.":"")))return;
     const cat=clasCat();cat[k]=cat[k].filter(x=>x!==old);await put("cfg",Object.assign({id:"clas"},cat));
     for(const q of S.prod.filter(q=>q[k]===old))await put("prod",Object.assign({},q,{[k]:""}));render()}
@@ -1299,7 +1299,7 @@ async function doLogin(){const f=document.getElementById("lgf"),el=f&&f.elements
   try{localStorage.setItem("crm-ses",JSON.stringify({u:x.u,exp:SESEXP,rem}));if(rem){localStorage.setItem("crm-user",x.u);localStorage.setItem("crm-rem","1")}else{localStorage.removeItem("crm-user");localStorage.setItem("crm-rem","0")}}catch(e){}
   try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:x.u,password:pw,name:x.n}))}catch(e){}
   G.lg={u:rem?x.u:"",p:"",err:"",rem};tab="";render()}
-function usersCard(){const cu=curUser();if(!cu||cu.role!=="admin")return"";
+function usersCard(){const cu=curUser();if(!cu||!["admin","maestro"].includes(cu.role))return"";
   return accCard("usr","Usuarios",`<p style="margin:0 0 10px"><button class="s" data-act="un" title="Nuevo usuario" aria-label="Nuevo usuario" style="font-size:18px;line-height:1;padding:4px 12px">+</button> <span class="mu">Nuevo usuario</span></p><div class="t"><table><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Clave actual</th><th>Estado</th><th></th></tr>${users().map(x=>`<tr><td>${esc(x.u)}</td><td class="cap">${esc(x.n)}</td><td>${ROLES[x.role]||esc(x.role)}</td><td style="white-space:nowrap"><span class="pwv">••••••••</span><button type="button" class="eye2" data-act="ueye" data-id="${x.u}" title="Mostrar clave" aria-label="Mostrar clave">${EYE}</button></td><td>${x.on!==false?'<span class="tag">Activo</span>':'<span class="tag f">Inactivo</span>'}</td><td><button class="s" data-act="ue" data-id="${x.u}">Editar usuario</button></td></tr>`).join("")}</table></div><p class="mu">Roles: Administrador (todo), Ventas (Vender, Deudores, Tasas y Admin para publicar), Cobranzas (Deudores, Tesorería y Admin para publicar) y Almacén (Inventario, Compras y Admin para publicar). Toca el ojo para ver la clave. Las claves se guardan junto con los datos publicados, por eso conviene un repositorio privado. Tu propio usuario no se puede desactivar ni cambiar de rol.</p>`)}
 /* ---- Código único de venta ---- */
 const pad6=n=>String(n).padStart(6,"0"),codNum=c=>/^V\d{6}$/.test(c||"")?parseInt(c.slice(1),10):-1;
