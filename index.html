@@ -527,6 +527,25 @@ th{background:#edf3fa;color:#536a83}
  }
 }
 
+
+/* ===== Centro legal y membresías: módulo de prueba ===== */
+.legal-hero,.member-hero{padding:20px;border-radius:18px;background:linear-gradient(135deg,#eaf2fc,#fff);border:1px solid #cbdced;margin-bottom:14px}
+:root[data-theme="dark"] .legal-hero,:root[data-theme="dark"] .member-hero{background:linear-gradient(135deg,#20364f,#17283b);border-color:#3b5673}
+.legal-grid,.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.legal-item,.plan-item{border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:15px;min-width:0}
+.legal-item h3,.plan-item h3{font-size:15px;margin:0 0 7px}
+.legal-item p,.plan-item p{font-size:13px;color:var(--mu);margin:0;line-height:1.55}
+.plan-price{font-size:27px;font-weight:850;letter-spacing:-.04em;margin:8px 0}
+.plan-item.featured{border:2px solid var(--ac);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 13%,transparent)}
+.legal-pill{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;color:var(--mu);margin:2px 4px 2px 0}
+.legal-note{border-left:4px solid var(--ac);padding:11px 13px;background:color-mix(in srgb,var(--ac) 7%,var(--card));border-radius:8px;margin:10px 0;font-size:13px}
+.legal-section{padding:14px 0;border-bottom:1px solid var(--bd)}
+.legal-section:last-child{border-bottom:0}
+.legal-section h3{font-size:15px;margin:0 0 7px}
+.legal-section p,.legal-section li{font-size:13px;line-height:1.6;color:var(--mu)}
+.legal-section ul{padding-left:20px;margin:7px 0}
+@media(max-width:620px){.legal-hero,.member-hero{padding:15px}.legal-grid,.plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.legal-item,.plan-item{padding:12px}.plan-price{font-size:22px}}
+
 </style>
 </head>
 <body>
@@ -546,7 +565,7 @@ const bs=n=>(n||0).toLocaleString("es-VE",{maximumFractionDigits:2})+" Bs";
 const usd=n=>"$"+(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=i=>new Date(i).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const TABS=[["resumen","Resumen"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["admin","Admin"]];
+const TABS=[["resumen","Resumen"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["admin","Admin"]];
 const PL={u:"Unidad",c:"Caja",b:"Brazo"};
 const SEED=[["consul","grande",20,1.43,1.4,120],["belmont","grande",20,2.64,1.4,200],["universal","grande",20,1.71,1.4,140],["lucky red","grande",20,2.81,1.4,220],["lucky nova","grande",20,3.04,1.4,250],["lucky cosmic","grande",20,3.04,1.4,250],["viceroy","grande",20,1.63,1.4,130],["belmont pequeño","pequeño",10,1.536,1.4,200],["pall mall","grande",20,0.83,1.5,80]];
 let tab="resumen",db=null,cart=[];
@@ -602,7 +621,7 @@ function render(){
   const r=rates(),tv=tvOf(r);
   $("#rt").innerHTML=`Oficial <b>${num(r.oficial).toFixed(2)}</b> · Binance <b>${num(r.binance).toFixed(2)}</b> · Tasa de venta <b>${tv.toFixed(2)}</b> Bs/$ ${r.def?"(sin guardar, ve a Tasas)":"(" +esc(r.fecha)+")"} · Última publicación: <b>${S.pub?fd(S.pub):"ninguna aún"}</b> · Usuario: <b>${esc(cu.n)}</b> <button class="s" data-act="logout">Cerrar sesión</button>`;
   $("#nav").innerHTML=AT.map(t=>`<button class="${t[0]===tab?"on":""}" data-act="tab" data-id="${t[0]}">${t[1]}</button>`).join("");
-  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,admin:vGit})[tab]();drawModal()}
+  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,admin:vGit})[tab]();drawModal()}
 
 const I=(g,k,x)=>`<input data-g="${g}" data-f="${k}" value="${esc(G[g][k]==null?"":G[g][k])}" ${x||""}>`;
 const SE=(g,k,o)=>`<select data-g="${g}" data-f="${k}">${o.map(x=>`<option value="${esc(x[0])}" ${String(G[g][k])===String(x[0])?"selected":""}>${esc(x[1])}</option>`).join("")}</select>`;
@@ -805,6 +824,54 @@ function ghForget(){
   if(!confirm("¿Olvidar el token guardado en este navegador? Tendrás que pegarlo de nuevo para publicar."))return;
   const old=GH.token;GH.token="";if(!ghSave()){GH.token=old;return}
   G.g.token="";toast("Token eliminado de este navegador.",true);render()}
+
+function vLegal(){
+ return `<div class="legal-hero"><span class="legal-pill">Centro de documentos</span><h2 style="font-size:22px;margin:8px 0">Información legal y condiciones del servicio</h2><p class="mu">Consulta las reglas que aplican al uso de la plataforma, el tratamiento de datos y la contratación de membresías.</p><div class="legal-note">Estos textos son borradores de trabajo para revisión. Antes de publicarlos como documentos contractuales deben validarse con un abogado, tomando en cuenta los países donde se ofrecerá el servicio.</div></div>
+ <div class="legal-grid">
+ <article class="legal-item"><h3>📄 Términos y condiciones</h3><p>Reglas de acceso, uso permitido, responsabilidades del cliente y del proveedor, suspensión y terminación del servicio.</p><span class="legal-pill">Documento principal</span></article>
+ <article class="legal-item"><h3>🔐 Política de privacidad</h3><p>Qué datos se recopilan, para qué se usan, quién puede acceder y cómo se atienden solicitudes de los titulares.</p><span class="legal-pill">Datos personales</span></article>
+ <article class="legal-item"><h3>🍪 Política de cookies</h3><p>Uso de almacenamiento local, cookies o tecnologías similares, finalidades y controles disponibles.</p><span class="legal-pill">Tecnologías</span></article>
+ <article class="legal-item"><h3>🤝 Tratamiento de datos</h3><p>Define cuándo el proveedor actúa como encargado de los datos que carga el negocio y cuándo actúa como responsable independiente.</p><span class="legal-pill">Anexo de privacidad</span></article>
+ <article class="legal-item"><h3>🧾 Contrato de suscripción</h3><p>Precio, duración, renovación, período de gracia, retención, reactivación y alcance de los beneficios.</p><span class="legal-pill">Membresía</span></article>
+ <article class="legal-item"><h3>💻 Licencia de uso local</h3><p>Condiciones para instalar o ejecutar la plataforma en equipos o infraestructura administrados por el cliente.</p><span class="legal-pill">Modalidad local</span></article>
+ <article class="legal-item"><h3>↩️ Cancelaciones y reembolsos</h3><p>Reglas para cancelar renovaciones, solicitar reembolsos y conservar los días ya pagados.</p><span class="legal-pill">Pagos</span></article>
+ <article class="legal-item"><h3>🛡️ Seguridad y conservación</h3><p>Medidas aplicables, respaldos, plazos de conservación y proceso de eliminación de datos.</p><span class="legal-pill">Operación</span></article>
+ <article class="legal-item"><h3>🧰 Soporte y disponibilidad</h3><p>Horario de atención, tiempos estimados de primera respuesta, mantenimiento y exclusiones del soporte.</p><span class="legal-pill">Servicio técnico</span></article>
+ <article class="legal-item"><h3>©️ Propiedad intelectual</h3><p>Derechos sobre la plataforma, marca, contenidos, desarrollos y datos que pertenecen al cliente.</p><span class="legal-pill">Derechos</span></article>
+ <article class="legal-item"><h3>⚖️ Responsabilidad y límites</h3><p>Alcance de la herramienta, obligaciones del comercio y límites razonables de responsabilidad.</p><span class="legal-pill">Riesgos</span></article>
+ <article class="legal-item"><h3>🏪 Actividades reguladas</h3><p>Condiciones adicionales para rubros con obligaciones sectoriales, como farmacias u otros comercios regulados.</p><span class="legal-pill">Por actividad</span></article>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Condiciones operativas ya definidas</h2>
+ <div class="legal-section"><h3>Horario de atención</h3><p>Lunes a sábados, de 8:00 a. m. a 8:00 p. m., hora de Venezuela. Domingos y feriados oficiales venezolanos no tienen atención. El tiempo estimado de primera respuesta es de 5 minutos a 6 horas hábiles y solo se cuenta dentro del horario de atención.</p></div>
+ <div class="legal-section"><h3>Aviso de feriados</h3><p>La plataforma debe avisar con 3 días calendario de anticipación el próximo feriado y mostrar cuándo se reanuda la atención normal.</p></div>
+ <div class="legal-section"><h3>Soporte correctivo</h3><p>La corrección de errores de la plataforma está incluida mientras la membresía esté activa. No incluye nuevas funciones, integraciones, cambios de flujo, reparación de equipos ni fallas de servicios de terceros.</p></div>
+ <div class="legal-section"><h3>Asesorías y adaptaciones</h3><p>Las asesorías personalizadas y modificaciones acordadas sin costo aplican durante los primeros 12 meses desde el primer pago. Después se cotizan y se realizan con aceptación previa del cliente.</p></div>
+ <div class="legal-section"><h3>Modalidad nube y modalidad local</h3><p>En nube, el proveedor administra la infraestructura y los datos alojados bajo su control. En local, el cliente administra sus equipos y archivos; el proveedor solo trata la información que reciba por soporte, sincronización o servicios adicionales.</p></div>
+ <div class="legal-note"><b>Importante:</b> la plataforma es una herramienta administrativa. Su uso no certifica por sí solo el cumplimiento de obligaciones fiscales, sanitarias, contables o sectoriales del negocio.</div>
+ </div>`;
+}
+function vMembresia(){
+ return `<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago de incorporación entre $20 y $30, pendiente de fijar, e incluye los primeros 2 meses de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>
+ <div class="card"><h2>Planes de renovación</h2><div class="plans-grid">
+ <article class="plan-item"><h3>1 mes</h3><div class="plan-price">$5</div><p>Acceso por 30 días.</p><span class="legal-pill">Sin descuento</span></article>
+ <article class="plan-item"><h3>3 meses</h3><div class="plan-price">$12</div><p>Equivale a $4 por mes.</p><span class="legal-pill">Ahorras $3</span></article>
+ <article class="plan-item featured"><h3>6 meses</h3><div class="plan-price">$25</div><p>Equivale a $4,17 por mes aproximadamente.</p><span class="legal-pill">Ahorras $5</span></article>
+ <article class="plan-item"><h3>12 meses</h3><div class="plan-price">$50</div><p>Equivale a $4,17 por mes aproximadamente.</p><span class="legal-pill">Ahorras $10</span></article>
+ </div><p class="mu" style="margin-top:12px">Los planes se pagan por adelantado. El medio de pago, moneda efectiva, impuestos y comisiones aplicables deben informarse antes de confirmar la compra.</p></div>
+ <div class="card"><h2>Qué incluye tu membresía</h2><div class="legal-section"><h3>Acceso al sistema</h3><p>Acceso a las funciones y permisos correspondientes al plan contratado mientras esté vigente.</p></div><div class="legal-section"><h3>Soporte correctivo</h3><p>Corrección de errores propios de la plataforma durante toda la vigencia de la membresía activa, no solamente durante el primer año.</p></div><div class="legal-section"><h3>Beneficios del primer año</h3><p>Durante los 12 meses contados desde el primer pago: asesorías personalizadas y modificaciones o adaptaciones acordadas sin costo adicional, dentro de un alcance razonable. Los beneficios comienzan desde el primer pago, no desde el tercer mes.</p></div><div class="legal-section"><h3>Después del primer año</h3><p>El soporte correctivo sigue incluido con membresía activa. Las asesorías personalizadas y nuevos cambios se cotizan por separado y requieren aprobación del cliente.</p></div></div>
+ <div class="card"><h2>Vigencia, vencimiento y recuperación</h2>
+ <div class="legal-section"><h3>Acumulación de períodos</h3><p>Si renuevas antes del vencimiento, los días no consumidos se suman al nuevo paquete. Puedes comprar uno o varios paquetes y acumular sus períodos.</p></div>
+ <div class="legal-section"><h3>Cancelación de renovación</h3><p>Cancelar una renovación futura no elimina los días que ya pagaste. Mantienes el acceso hasta el vencimiento de tu período.</p></div>
+ <div class="legal-section"><h3>Período de gracia: 5 días calendario</h3><p>Al vencer la membresía, se conceden 5 días calendario de gracia antes de suspender el acceso por falta de pago.</p></div>
+ <div class="legal-section"><h3>Retención: 30 días calendario adicionales</h3><p>Después de terminar la gracia comienza un período adicional de 30 días durante el cual los datos alojados bajo control del proveedor se conservan para permitir la recuperación.</p></div>
+ <div class="legal-section"><h3>Reactivación inmediata</h3><p>Si el pago se confirma durante el período de retención, el acceso completo y los permisos del plan se restablecen automáticamente, incluso domingos, feriados o fuera del horario de soporte, siempre que los datos continúen disponibles.</p></div>
+ <div class="legal-section"><h3>Eliminación posterior</h3><p>Si no se recibe el pago dentro del período de retención, se inicia el proceso de eliminación de los datos alojados bajo control del proveedor, sujeto a obligaciones legales, reclamaciones y ciclos técnicos de respaldo. En modalidad local no se pueden borrar automáticamente los archivos que permanecen en equipos del cliente.</p></div>
+ <div class="legal-note">El plazo total previsto desde el vencimiento original hasta el inicio de eliminación es de hasta 35 días calendario: 5 días de gracia más 30 días de retención.</div>
+ </div>
+ <div class="card"><h2>Atención al cliente</h2><p class="mu">Lunes a sábados, 8:00 a. m. a 8:00 p. m. (Venezuela). Domingos y feriados oficiales venezolanos no hay atención. La reactivación automática por pago no depende de este horario.</p></div>
+ <div class="card"><h2>Condiciones que deben completarse antes de vender</h2><ul class="mu"><li>Fijar el monto exacto del pago inicial de incorporación ($20–$30).</li><li>Definir los medios de pago, moneda de cobro, impuestos y comisiones.</li><li>Definir canales de soporte y clasificación de incidencias.</li><li>Identificar proveedores reales de nube, almacenamiento, correo y pagos para completar los documentos legales.</li></ul></div>`;
+}
+
 function vGit(){
   const g=G.g,sv=GH.token,b=G.busy;
   const ph=sv?"Guardado ····"+esc(sv.slice(-4))+" · escribe otro para reemplazarlo":"github_pat_…";
