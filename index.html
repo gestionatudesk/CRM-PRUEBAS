@@ -953,14 +953,17 @@ document.addEventListener("click",async e=>{
     for(const x of it){const sh=num(x.tb)/tot;await put("compra",Object.assign({},x,{pagada:true,fp:iso,pagadoPor:(curUser()||{}).n||((curUser()||{}).u)||"",pagadoPorUsuario:(curUser()||{}).u||"",pg:bp.pg.map(q=>Object.assign({},q,{m:q.m*sh},q.mo!=null?{mo:q.mo*sh}:{}))}))}G.cp.open=false;toast("Pago registrado",true);render()}
   else if(a==="un"){G.un={open:true,u:"",pw:"",role:"ventas"};drawModal()}
   else if(a==="un-x"){G.un.open=false;drawModal()}
-  else if(a==="un-ok"){const g=G.un,u=(g.u||"").trim().toLowerCase(),cu=curUser();if(!cu||cu.role!=="admin")return;
+  else if(a==="un-ok"){const g=G.un,u=(g.u||"").trim().toLowerCase(),cu=curUser();if(!canManageAdmin())return;
+    if(cu.role==="admin"&&g.role==="maestro"){alert("Solo el usuario maestro puede crear otro usuario maestro.");return}
     if(!/^[a-z0-9._-]{3,20}$/.test(u)){alert("El usuario debe tener entre 3 y 20 letras, números, punto, guion o guion bajo, sin espacios.");return}
     if(users().some(x=>x.u===u)){alert("Ese usuario ya existe.");return}if((g.pw||"").length<4){alert("La contraseña debe tener al menos 4 caracteres.");return}if(!ROLES[g.role]){alert("Elige un rol.");return}
     await setUsers(users().concat([{u,n:u.charAt(0).toUpperCase()+u.slice(1),role:g.role,h:await sha(g.pw),pw:g.pw,on:true}]));G.un={open:false,u:"",pw:"",role:"ventas"};toast("Usuario creado",true);render()}
   else if(a==="ue"){const x=users().find(z=>z.u===id);if(!x)return;G.ue={open:true,u:id,n:x.n,role:x.role,on:x.on===false?"0":"1",pw:x.pw||""};drawModal()}
   else if(a==="ue-x"){G.ue.open=false;drawModal()}
-  else if(a==="ue-ok"){const g=G.ue,x=users().find(z=>z.u===g.u),cu=curUser();if(!x||!cu||cu.role!=="admin")return;
+  else if(a==="ue-ok"){const g=G.ue,x=users().find(z=>z.u===g.u),cu=curUser();if(!x||!canManageAdmin())return;
     const self=x.u===cu.u,nn=(g.n||"").trim()||x.n,role=self?x.role:g.role,on=self?true:g.on!=="0";
+    if(cu.role==="admin"&&x.role==="maestro"){alert("Los administradores no pueden modificar al usuario maestro.");return}
+    if(cu.role==="admin"&&(x.role==="admin"&&(role!=="admin"||!on)||role==="maestro")){alert("Solo el usuario maestro puede desactivar, cambiar el rol o administrar cuentas de administrador y maestro.");return}
     if(!self&&x.role==="admin"&&(role!=="admin"||!on)&&!users().some(z=>z.role==="admin"&&z.on!==false&&z.u!==x.u)){alert("Debe quedar al menos un administrador activo.");return}
     const upd={n:nn,role,on};if((g.pw||"")!==(x.pw||"")){if((g.pw||"").length<4){alert("La clave debe tener al menos 4 caracteres.");return}upd.h=await sha(g.pw);upd.pw=g.pw}
     await setUsers(users().map(z=>z.u===x.u?Object.assign({},z,upd):z));G.ue.open=false;toast("Usuario actualizado",true);render()}
@@ -995,7 +998,7 @@ document.addEventListener("click",async e=>{
   else if(a==="up-x"){G.up.open=false;drawModal()}
   else if(a==="up-ok"){const g=G.up;if((g.pw||"").length<4){alert("La clave debe tener al menos 4 caracteres.");return}if(g.pw!==g.pw2){alert("Las dos claves no coinciden.");return}
     const h2=await sha(g.pw);await setUsers(users().map(x=>x.u===g.u?Object.assign({},x,{h:h2,pw:g.pw}):x));G.up={open:false,u:"",pw:"",pw2:""};toast("Clave actualizada",true);render()}
-  else if(a==="utog"){const cu=curUser();if(!cu||cu.role!=="admin"||id===cu.u){alert("No puedes desactivar tu propio usuario.");return}
+  else if(a==="utog"){const cu=curUser(),target=users().find(x=>x.u===id);if(!canManageAdmin()||!target)return;if(id===cu.u){alert("No puedes desactivar tu propio usuario.");return}if(cu.role==="admin"&&(target.role==="admin"||target.role==="maestro")){alert("Solo el usuario maestro puede inactivar cuentas de administrador o maestro.");return}if(target.role==="maestro"){alert("La cuenta del usuario maestro solo puede ser administrada por el propio usuario maestro.");return}
     await setUsers(users().map(x=>x.u===id?Object.assign({},x,{on:x.on===false}):x));render()}
   else if(a==="gasto"){const g=G.t,mo=num(g.m),c=(g.c||"").trim(),u2=g.src==="efd"||g.src==="dol",rp=g.mov==="repo";
     if(!g.src){alert(rp?"Elige a qué tipo de pago lo repones.":"Elige de dónde salió el dinero.");return}
@@ -1278,6 +1281,7 @@ function sesLoad(){const o=sesRaw();if(o&&Date.now()<o.exp){SESEXP=o.exp;return 
 const DEF_USERS=[{u:"administrador",n:"Administrador",role:"admin",h:"883a2966d5840bb708b218481a8d43381832e5c322b29ac66eba12278e498643",pw:"Administrador123.",on:true},{u:"ventas",n:"Ventas",role:"ventas",h:"1b9cd45d56065e4f443c791506ef867cc60e0e8b467b631a421ba8f128595b37",pw:"123456789",on:true}];
 const ROLES={admin:"Administrador",maestro:"Usuario maestro",ventas:"Ventas",cobranzas:"Cobranzas",almacen:"Almacén"},ROLE_OPTS=Object.entries(ROLES);
 const PERM={admin:null,maestro:null,ventas:["vender","clientes","fiados","tasas","admin","membresia","pagos"],cobranzas:["clientes","fiados","tesoreria","admin","membresia","pagos"],almacen:["inv","compras","admin","membresia","pagos"]};
+const canManageAdmin=()=>{const u=curUser();return !!u&&["admin","maestro"].includes(u.role)};
 const users=()=>{const d=S.cfg.find(x=>x.id==="users");return d&&Array.isArray(d.list)?d.list:DEF_USERS};
 const curUser=()=>{if(SES&&SESEXP&&Date.now()>=SESEXP){SES=null;SESEXP=0;try{localStorage.removeItem("crm-ses")}catch(e){}}return users().find(x=>x.u===SES&&x.on!==false)||null};
 const auditUser=()=>{const u=curUser();return u?{registradoPor:u.n||u.u,registradoPorUsuario:u.u}:{} };
