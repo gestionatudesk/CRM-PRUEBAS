@@ -565,12 +565,12 @@ const bs=n=>(n||0).toLocaleString("es-VE",{maximumFractionDigits:2})+" Bs";
 const usd=n=>"$"+(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=i=>new Date(i).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const TABS=[["resumen","Resumen"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["admin","Admin"]];
+const TABS=[["resumen","Resumen"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["pagos","Pagos"],["admin","Admin"]];
 const PL={u:"Unidad",c:"Caja",b:"Brazo"};
 const SEED=[["consul","grande",20,1.43,1.4,120],["belmont","grande",20,2.64,1.4,200],["universal","grande",20,1.71,1.4,140],["lucky red","grande",20,2.81,1.4,220],["lucky nova","grande",20,3.04,1.4,250],["lucky cosmic","grande",20,3.04,1.4,250],["viceroy","grande",20,1.63,1.4,130],["belmont pequeño","pequeño",10,1.536,1.4,200],["pall mall","grande",20,0.83,1.5,80]];
 let tab="resumen",db=null,cart=[];
 const S={prod:[],venta:[],mov:[],cli:[],cfg:[],compra:[],gasto:[],repo:[]};
-const G={s:{pid:"",pres:"u",qty:"1",cust:"",credit:false,newc:"",pt:"",newtd:"V",newdoc:"",newtel:"",newdir:""},c:{pid:"",pres:"c",qty:"1",mon:"USD",costo:"",tasa:"",prov:"Bigott",fac:"",items:[],newn:"",newsz:"grande",newupc:"20",newcpb:"10",newmg:"1.4",newpm:"",newiva:false,tipoPres:"Unidad",lin:"TABACOS Y SUCEDANEOS",sub:"CIGARRILLOS",mar:"",tip:"CIGARROS",lin_n:"",sub_n:"",mar_n:"",tip_n:"",cond:"contado",dias:""},a:{pid:"",pres:"u",qty:"",mot:"Conteo inicial"},e:{},r:null,p:{},t:{c:"",m:"",f:"",src:"",mov:"uso"},pg:{pm:"",efb:"",efd:"",dol:""},pge:{open:false,id:""},cv:{open:false,k:""},dd:{open:false,cid:""},mv:{open:false,pid:""},xm:{open:false},xo:{tipo:"inv",filt:"si"},ac:{},m:{open:false,step:"form",cid:"",tipo:"pm",monto:""},h:{q:"",e:""},pch:{k:"mes",mes:""},pte:{k:"todo",mes:""},d:{open:false,sid:""},cq:{q:"",d:""},cl:{q:""},cc:{open:false,id:"",salesLimit:5,payLimit:5},pv:{open:false,rid:""},pq:{q:"",d:"",lin:"",sub:"",mar:"",tip:""},ce:{open:false,id:"",n:"",td:"V",doc:"",tel:"",dir:"",on:"1"},ng:null,cp:{open:false,k:""},rv:{d:"",h:""},rc:{d:"",h:""},ru:{d:"",h:""},rr:{d:"",h:""},rp:{d:"",h:""},rt:{d:"",h:""},cm:{open:false},an:{open:false,sid:"",mot:""},ca:{open:false,k:"",mot:""},un:{open:false,u:"",pw:"",role:"ventas"},ue:{open:false,u:"",n:"",role:"ventas",on:"1",pw:""},lg:{u:"",p:"",err:""},up:{open:false,u:"",pw:"",pw2:""}};
+const G={s:{pid:"",pres:"u",qty:"1",cust:"",credit:false,newc:"",pt:"",newtd:"V",newdoc:"",newtel:"",newdir:""},c:{pid:"",pres:"c",qty:"1",mon:"USD",costo:"",tasa:"",prov:"Bigott",fac:"",items:[],newn:"",newsz:"grande",newupc:"20",newcpb:"10",newmg:"1.4",newpm:"",newiva:false,tipoPres:"Unidad",lin:"TABACOS Y SUCEDANEOS",sub:"CIGARRILLOS",mar:"",tip:"CIGARROS",lin_n:"",sub_n:"",mar_n:"",tip_n:"",cond:"contado",dias:""},a:{pid:"",pres:"u",qty:"",mot:"Conteo inicial"},e:{},r:null,p:{},t:{c:"",m:"",f:"",src:"",mov:"uso"},pg:{pm:"",efb:"",efd:"",dol:""},pge:{open:false,id:""},cv:{open:false,k:""},dd:{open:false,cid:""},mv:{open:false,pid:""},xm:{open:false},xo:{tipo:"inv",filt:"si"},ac:{},m:{open:false,step:"form",cid:"",tipo:"pm",monto:""},pay:{plan:"",price:0,method:"",bank:""},paycfg:{bcv:"",mercantil_titular:"",mercantil_banco:"Mercantil",mercantil_cuenta:"",mercantil_doc:"",mercantil_phone:"",bnc_titular:"",bnc_cuenta:"",bnc_doc:"",bnc_phone:"",zelle_name:"",zelle_email:"",binance_name:"",binance_id:"",binance_network:""},h:{q:"",e:""},pch:{k:"mes",mes:""},pte:{k:"todo",mes:""},d:{open:false,sid:""},cq:{q:"",d:""},cl:{q:""},cc:{open:false,id:"",salesLimit:5,payLimit:5},pv:{open:false,rid:""},pq:{q:"",d:"",lin:"",sub:"",mar:"",tip:""},ce:{open:false,id:"",n:"",td:"V",doc:"",tel:"",dir:"",on:"1"},ng:null,cp:{open:false,k:""},rv:{d:"",h:""},rc:{d:"",h:""},ru:{d:"",h:""},rr:{d:"",h:""},rp:{d:"",h:""},rt:{d:"",h:""},cm:{open:false},an:{open:false,sid:"",mot:""},ca:{open:false,k:"",mot:""},un:{open:false,u:"",pw:"",role:"ventas"},ue:{open:false,u:"",n:"",role:"ventas",on:"1",pw:""},lg:{u:"",p:"",err:""},up:{open:false,u:"",pw:"",pw2:""}};
 
 function rates(){return S.cfg.find(x=>x.id==="rates")||{oficial:896.12,binance:1011.61,fecha:"2026-11-06",hist:[],def:true}}
 const tvOf=r=>(num(r.oficial)+num(r.binance))/2;
@@ -621,7 +621,7 @@ function render(){
   const r=rates(),tv=tvOf(r);
   $("#rt").innerHTML=`Oficial <b>${num(r.oficial).toFixed(2)}</b> · Binance <b>${num(r.binance).toFixed(2)}</b> · Tasa de venta <b>${tv.toFixed(2)}</b> Bs/$ ${r.def?"(sin guardar, ve a Tasas)":"(" +esc(r.fecha)+")"} · Última publicación: <b>${S.pub?fd(S.pub):"ninguna aún"}</b> · Usuario: <b>${esc(cu.n)}</b> <button class="s" data-act="logout">Cerrar sesión</button>`;
   $("#nav").innerHTML=AT.map(t=>`<button class="${t[0]===tab?"on":""}" data-act="tab" data-id="${t[0]}">${t[1]}</button>`).join("");
-  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,admin:vGit})[tab]();drawModal()}
+  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,admin:vGit})[tab]();drawModal()}
 
 const I=(g,k,x)=>`<input data-g="${g}" data-f="${k}" value="${esc(G[g][k]==null?"":G[g][k])}" ${x||""}>`;
 const SE=(g,k,o)=>`<select data-g="${g}" data-f="${k}">${o.map(x=>`<option value="${esc(x[0])}" ${String(G[g][k])===String(x[0])?"selected":""}>${esc(x[1])}</option>`).join("")}</select>`;
@@ -825,6 +825,32 @@ function ghForget(){
   const old=GH.token;GH.token="";if(!ghSave()){GH.token=old;return}
   G.g.token="";toast("Token eliminado de este navegador.",true);render()}
 
+function payConfig(){const x=S.cfg.find(z=>z.id==="payment_config");return Object.assign({},G.paycfg,x||{})}
+function vPagos(){
+ const g=G.pay,c=payConfig(),rate=num(c.bcv),bs=g.price*rate;
+ const methods=[["bs","Transferencia bancaria en bolívares"],["pm","Pago móvil"],["usd","Pago en dólares"]];
+ let detail="";
+ if(g.method==="bs"||g.method==="pm"){
+  detail=`<div class="card"><h2>${g.method==="bs"?"Selecciona cuenta bancaria":"Selecciona banco de Pago móvil"}</h2><div class="plans-grid">${[["mercantil","Mercantil"],["bnc","BNC"]].map(x=>`<button class="plan-item" data-act="pay-bank" data-id="${x[0]}"><h3>${x[1]}</h3><p>Seleccionar</p></button>`).join("")}</div></div>`;
+  if(g.bank){const k=g.bank;detail+=`<div class="card"><h2>Datos para pagar · ${k==="mercantil"?"Mercantil":"BNC"}</h2><p><b>Titular:</b> ${esc(c[k+"_titular"]||"Pendiente de configurar")}</p>${g.method==="bs"?`<p><b>Cuenta:</b> ${esc(c[k+"_cuenta"]||"Pendiente de configurar")}</p>`:`<p><b>Teléfono:</b> ${esc(c[k+"_phone"]||"Pendiente de configurar")}</p>`}<p><b>Documento:</b> ${esc(c[k+"_doc"]||"Pendiente de configurar")}</p><p class="big">${g.method==="bs"?bs.toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2})+" Bs":g.price.toFixed(2)+" USD"}</p>${g.method==="bs"?`<p class="mu">Tasa BCV configurada: ${rate?rate.toLocaleString("es-VE")+" Bs/USD":"No configurada"}. Verifica que esté vigente.</p>`:""}<button class="b" data-act="pay-register" ${g.method==="bs"&&!rate?"disabled":""}>Ya realicé el pago · Registrar</button></div>`}
+ }else if(g.method==="usd"){
+  detail=`<div class="card"><h2>Selecciona el pago en dólares</h2><div class="plans-grid"><button class="plan-item" data-act="pay-bank" data-id="zelle"><h3>Zelle</h3><p>Ver datos</p></button><button class="plan-item" data-act="pay-bank" data-id="binance"><h3>Binance</h3><p>Ver datos</p></button></div></div>`;
+  if(g.bank==="zelle"||g.bank==="binance"){const z=g.bank==="zelle";detail+=`<div class="card"><h2>Datos de ${z?"Zelle":"Binance"}</h2>${z?`<p><b>Beneficiario:</b> ${esc(c.zelle_name||"Pendiente de configurar")}</p><p><b>Correo:</b> ${esc(c.zelle_email||"Pendiente de configurar")}</p>`:`<p><b>Beneficiario:</b> ${esc(c.binance_name||"Pendiente de configurar")}</p><p><b>ID:</b> ${esc(c.binance_id||"Pendiente de configurar")}</p><p><b>Red:</b> ${esc(c.binance_network||"Pendiente de configurar")}</p>`}<p class="big">$ ${g.price.toFixed(2)} USD</p><button class="b" data-act="pay-register">Ya realicé el pago · Registrar</button></div>`}
+ }
+ return `<div class="card"><h2>Pago de membresía</h2><p>Plan seleccionado: <b>${g.plan} meses</b></p><p class="big">$ ${g.price.toFixed(2)} USD</p><p class="mu">Elige el método de pago.</p><div class="plans-grid">${methods.map(x=>`<button class="plan-item" data-act="pay-method" data-id="${x[0]}"><h3>${x[1]}</h3><p>Seleccionar</p></button>`).join("")}</div></div>${detail}`;
+}
+function paymentAdmin(){
+ const cu=curUser();if(!cu||cu.role!=="admin")return "";
+ const c=payConfig();Object.assign(G.paycfg,c);
+ const records=(S.cfg.find(x=>x.id==="membership_payments")||{list:[]}).list||[];
+ return `<div class="card"><h2>Configuración de pagos</h2><p class="mu">Solo el administrador puede ver y modificar estos datos. La tasa BCV se actualiza manualmente aquí.</p><div class="row2">
+ ${L("Tasa BCV (Bs por USD)",I("paycfg","bcv",'type="number" min="0" step="0.0001"'))}
+ ${L("Titular Mercantil",I("paycfg","mercantil_titular"))}${L("Cuenta Mercantil",I("paycfg","mercantil_cuenta"))}${L("Documento Mercantil",I("paycfg","mercantil_doc"))}${L("Teléfono Pago móvil Mercantil",I("paycfg","mercantil_phone"))}
+ ${L("Titular BNC",I("paycfg","bnc_titular"))}${L("Cuenta BNC",I("paycfg","bnc_cuenta"))}${L("Documento BNC",I("paycfg","bnc_doc"))}${L("Teléfono Pago móvil BNC",I("paycfg","bnc_phone"))}
+ ${L("Beneficiario Zelle",I("paycfg","zelle_name"))}${L("Correo Zelle",I("paycfg","zelle_email"))}
+ ${L("Beneficiario Binance",I("paycfg","binance_name"))}${L("ID / correo Binance",I("paycfg","binance_id"))}${L("Red Binance",I("paycfg","binance_network"))}</div><div class="btns"><button class="b" data-act="paycfg-save">Guardar datos de pago</button></div></div>
+ <div class="card"><h2>Pagos de membresía registrados</h2>${records.length?`<div class="t"><table><tr><th>Fecha</th><th>Plan</th><th>Método</th><th>Destino</th><th>Monto</th><th>Estado</th></tr>${records.slice().reverse().map(x=>`<tr><td>${fd(x.date)}</td><td>${x.plan} meses</td><td>${esc(x.method)}</td><td>${esc(x.destination||"—")}</td><td>${esc(x.amount)}</td><td><span class="tag f">Pendiente de verificación</span></td></tr>`).join("")}</table></div>`:"<p class='mu'>Todavía no hay pagos registrados.</p>"}</div>`;
+}
 function vLegal(){
  return `<div class="legal-hero"><span class="legal-pill">Centro de documentos</span><h2 style="font-size:22px;margin:8px 0">Información legal y condiciones del servicio</h2><p class="mu">Consulta las reglas que aplican al uso de la plataforma, el tratamiento de datos y la contratación de membresías.</p><div class="legal-note">Estos textos son borradores de trabajo para revisión. Antes de publicarlos como documentos contractuales deben validarse con un abogado, tomando en cuenta los países donde se ofrecerá el servicio.</div></div>
  <div class="legal-grid">
@@ -853,10 +879,10 @@ function vLegal(){
 function vMembresia(){
  return `<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago de incorporación entre $20 y $30, pendiente de fijar, e incluye los primeros 2 meses de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>
  <div class="card"><h2>Planes de renovación</h2><div class="plans-grid">
- <article class="plan-item"><h3>1 mes</h3><div class="plan-price">$5</div><p>Acceso por 30 días.</p><span class="legal-pill">Sin descuento</span></article>
- <article class="plan-item"><h3>3 meses</h3><div class="plan-price">$12</div><p>Equivale a $4 por mes.</p><span class="legal-pill">Ahorras $3</span></article>
- <article class="plan-item featured"><h3>6 meses</h3><div class="plan-price">$25</div><p>Equivale a $4,17 por mes aproximadamente.</p><span class="legal-pill">Ahorras $5</span></article>
- <article class="plan-item"><h3>12 meses</h3><div class="plan-price">$50</div><p>Equivale a $4,17 por mes aproximadamente.</p><span class="legal-pill">Ahorras $10</span></article>
+ <button type="button" class="plan-item" data-act="plan-select" data-id="1|5"><h3>1 mes</h3><div class="plan-price">$5</div><p>Acceso por 30 días.</p><span class="legal-pill">Elegir plan</span></button>
+ <button type="button" class="plan-item" data-act="plan-select" data-id="3|12"><h3>3 meses</h3><div class="plan-price">$12</div><p>Equivale a $4 por mes.</p><span class="legal-pill">Ahorras $3 · Elegir</span></button>
+ <button type="button" class="plan-item featured" data-act="plan-select" data-id="6|25"><h3>6 meses</h3><div class="plan-price">$25</div><p>Equivale a $4,17 por mes aproximadamente.</p><span class="legal-pill">Ahorras $5 · Elegir</span></button>
+ <button type="button" class="plan-item" data-act="plan-select" data-id="12|50"><h3>12 meses</h3><div class="plan-price">$50</div><p>Equivale a $4,17 por mes aproximadamente.</p><span class="legal-pill">Ahorras $10 · Elegir</span></button>
  </div><p class="mu" style="margin-top:12px">Los planes se pagan por adelantado. El medio de pago, moneda efectiva, impuestos y comisiones aplicables deben informarse antes de confirmar la compra.</p></div>
  <div class="card"><h2>Qué incluye tu membresía</h2><div class="legal-section"><h3>Acceso al sistema</h3><p>Acceso a las funciones y permisos correspondientes al plan contratado mientras esté vigente.</p></div><div class="legal-section"><h3>Soporte correctivo</h3><p>Corrección de errores propios de la plataforma durante toda la vigencia de la membresía activa, no solamente durante el primer año.</p></div><div class="legal-section"><h3>Beneficios del primer año</h3><p>Durante los 12 meses contados desde el primer pago: asesorías personalizadas y modificaciones o adaptaciones acordadas sin costo adicional, dentro de un alcance razonable. Los beneficios comienzan desde el primer pago, no desde el tercer mes.</p></div><div class="legal-section"><h3>Después del primer año</h3><p>El soporte correctivo sigue incluido con membresía activa. Las asesorías personalizadas y nuevos cambios se cotizan por separado y requieren aprobación del cliente.</p></div></div>
  <div class="card"><h2>Vigencia, vencimiento y recuperación</h2>
@@ -882,7 +908,7 @@ function vGit(){
   ${L("Token de acceso",I("g","token",'type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+ph+'"')+'<div class="mu">Token de alcance fino solo para este repositorio, con Contents: Read and write. Se guarda en este navegador.</div>')}</div>
   <p class="mu">${sv?"✅ Token guardado en este navegador (termina en "+esc(sv.slice(-4))+").":"Aún no hay token guardado."}</p>
   <div class="btns"><button class="s" data-act="gh-test" ${b?"disabled":""}>${b==="test"?"Probando…":"Guardar y probar conexión"}</button><button class="b" data-act="gh-pub" ${b?"disabled":""}>${b==="pub"?"Publicando…":"Publicar cambios"}</button><button class="s d" data-act="gh-forget" ${b?"disabled":""}>Olvidar token</button></div>
-  <p class="mu">Si el repositorio es público, los archivos publicados (ventas, clientes y deudas) los puede ver cualquiera.</p></div>`+usersCard()+negCard()+["lin","sub","mar","tip"].map(clasCard).join("")}
+  <p class="mu">Si el repositorio es público, los archivos publicados (ventas, clientes y deudas) los puede ver cualquiera.</p></div>`+paymentAdmin()+usersCard()+negCard()+["lin","sub","mar","tip"].map(clasCard).join("")}
 
 document.addEventListener("input",e=>{const t=e.target,g=t.dataset&&t.dataset.g;if(!g)return;G[g][t.dataset.f]=t.type==="checkbox"?t.checked:t.value;if(t.dataset.f==="sp"){const x=$("#dcp");if(x)x.textContent=dcTxt()}if(g==="h"&&t.dataset.f==="q"){const x=$("#hl");if(x)x.innerHTML=hisTable()}if(/^r[vcurpt]$/.test(g)){render();return}if(g==="cq"){const x=$("#cl");if(x)x.innerHTML=comTable()}if(g==="cl"){const x=$("#clientes-list");if(x)x.innerHTML=clientesTable()}if(g==="pq"){const x=$("#pl");if(x)x.innerHTML=prodTable()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pf){G[t.dataset.pf]={k:"ant",mes:t.value};render();return}if(t.dataset&&t.dataset.g&&(t.tagName==="SELECT"||t.dataset.f==="credit"))render()});
@@ -891,7 +917,12 @@ document.addEventListener("click",async e=>{
   const bt=e.target.closest("[data-act]");if(!bt)return;const a=bt.dataset.act,id=bt.dataset.id;if(CRIT.has(a)){if(BUSY)return;BUSY=true}
   const r=rates(),tv=tvOf(r),iso=new Date().toISOString(),IV=inv();
   try{
-  if(a==="tab"){tab=id;render()}
+  if(a==="plan-select"){const z=id.split("|");G.pay={plan:z[0],price:num(z[1]),method:"",bank:""};tab="pagos";render()}
+  else if(a==="pay-method"){G.pay.method=id;G.pay.bank="";render()}
+  else if(a==="pay-bank"){G.pay.bank=id;render()}
+  else if(a==="paycfg-save"){const cu=curUser();if(!cu||cu.role!=="admin")return;await put("cfg",Object.assign({id:"payment_config"},G.paycfg));toast("Datos de pago guardados",true);render()}
+  else if(a==="pay-register"){const g=G.pay;if(!g.plan||!g.method||!g.bank){alert("Selecciona el método y destino del pago.");return}const c=payConfig(),method=g.method==="bs"?"Transferencia bancaria":g.method==="pm"?"Pago móvil":g.bank==="zelle"?"Zelle":"Binance",dest=g.method==="usd"?g.bank.toUpperCase():g.bank.toUpperCase(),amount=g.method==="bs"?(g.price*num(c.bcv)).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2})+" Bs":g.price.toFixed(2)+" USD";const d=S.cfg.find(x=>x.id==="membership_payments")||{id:"membership_payments",list:[]};d.list=d.list||[];d.list.push({date:new Date().toISOString(),plan:g.plan,price:g.price,method,destination:dest,amount,status:"pending"});await put("cfg",d);toast("Pago registrado para verificación",true);tab="membresia";G.pay={plan:"",price:0,method:"",bank:""};render()}
+  else if(a==="tab"){tab=id;render()}
   else if(a==="ueye"){const sp=bt.parentNode.querySelector(".pwv"),x=users().find(z=>z.u===id),sh=sp.dataset.s!=="1";sp.dataset.s=sh?"1":"";sp.textContent=sh?(x&&x.pw?x.pw:"no disponible"):"••••••••";bt.innerHTML=sh?EYE_OFF:EYE;bt.title=sh?"Ocultar clave":"Mostrar clave";bt.setAttribute("aria-label",bt.title)}
   else if(a==="eye"){const i=bt.parentNode.querySelector("input"),sh=i.type==="password";i.type=sh?"text":"password";bt.innerHTML=sh?EYE_OFF:EYE;bt.title=sh?"Ocultar clave":"Mostrar clave";bt.setAttribute("aria-label",bt.title)}
   else if(a==="cpay"){G.pg={pm:"",efb:"",efd:"",dol:""};G.cp={open:true,k:id};drawModal()}
@@ -1223,8 +1254,8 @@ let SES=null,SESEXP=0;
 function sesRaw(){let r=null;try{r=localStorage.getItem("crm-ses")}catch(e){return null}if(!r)return null;try{const o=JSON.parse(r);if(o&&o.u&&o.exp)return o}catch(e){}const e=new Date();e.setHours(24,0,0,0);const o={u:r,exp:+e,rem:false};try{localStorage.setItem("crm-ses",JSON.stringify(o))}catch(x){}return o}
 function sesLoad(){const o=sesRaw();if(o&&Date.now()<o.exp){SESEXP=o.exp;return o.u}return null}
 const DEF_USERS=[{u:"administrador",n:"Administrador",role:"admin",h:"883a2966d5840bb708b218481a8d43381832e5c322b29ac66eba12278e498643",pw:"Administrador123.",on:true},{u:"ventas",n:"Ventas",role:"ventas",h:"1b9cd45d56065e4f443c791506ef867cc60e0e8b467b631a421ba8f128595b37",pw:"123456789",on:true}];
-const ROLES={admin:"Administrador",ventas:"Ventas",cobranzas:"Cobranzas",almacen:"Almacén"},ROLE_OPTS=Object.entries(ROLES);
-const PERM={admin:null,ventas:["vender","clientes","fiados","tasas","admin"],cobranzas:["clientes","fiados","tesoreria","admin"],almacen:["inv","compras","admin"]};
+const ROLES={admin:"Administrador",maestro:"Usuario maestro",ventas:"Ventas",cobranzas:"Cobranzas",almacen:"Almacén"},ROLE_OPTS=Object.entries(ROLES);
+const PERM={admin:null,maestro:null,ventas:["vender","clientes","fiados","tasas","admin","membresia","pagos"],cobranzas:["clientes","fiados","tesoreria","admin","membresia","pagos"],almacen:["inv","compras","admin","membresia","pagos"]};
 const users=()=>{const d=S.cfg.find(x=>x.id==="users");return d&&Array.isArray(d.list)?d.list:DEF_USERS};
 const curUser=()=>{if(SES&&SESEXP&&Date.now()>=SESEXP){SES=null;SESEXP=0;try{localStorage.removeItem("crm-ses")}catch(e){}}return users().find(x=>x.u===SES&&x.on!==false)||null};
 const auditUser=()=>{const u=curUser();return u?{registradoPor:u.n||u.u,registradoPorUsuario:u.u}:{} };
