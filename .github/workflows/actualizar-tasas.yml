@@ -57,7 +57,7 @@ jobs:
           history = rate.get("hist") or []
           history = [item for item in history if item.get("f") != today]
           history.insert(0, {"f": today, "oficial": oficial, "binance": binance})
-          rate.update({"oficial": oficial, "binance": binance, "fecha": today, "hist": history[:60]})
+          rate.update({"oficial": oficial, "binance": binance, "fecha": today, "hist": history[:60], "u": int(datetime.now(ZoneInfo("America/Caracas")).timestamp() * 1000)})
 
           with open(path, "w", encoding="utf-8") as file:
               json.dump(config, file, ensure_ascii=False, indent=2)
