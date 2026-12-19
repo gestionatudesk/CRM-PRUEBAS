@@ -854,12 +854,13 @@ function paymentAdmin(){
   extra:c.extra||[]
  };
  G.paycfg.accounts=accounts;
- const field=(group,index,key,label,value,placeholder)=>'<div><label>'+label+'</label><input data-paycfg="'+group+'|'+index+'|'+key+'" value="'+esc(value||"")+'" placeholder="'+(placeholder||"")+'"></div>';
+ const field=(group,index,key,label,value,placeholder)=>{const ek=group+"_"+index,editing=!!(G.payEdit&&G.payEdit[ek]);return '<div><label>'+label+'</label><input '+(editing?'':'readonly')+' class="'+(editing?'pay-editable':'pay-locked')+'" data-paycfg="'+group+'|'+index+'|'+key+'" value="'+esc(value||"")+'" placeholder="'+(placeholder||"")+'" style="'+(editing?'':'background:#d9dee5;color:#596273;border-color:#b8c0ca;opacity:1;cursor:not-allowed;')+'"></div>'};
+ const editControls=(group,index)=>{const ek=group+"_"+index,editing=!!(G.payEdit&&G.payEdit[ek]);return '<div class="btns"><button class="'+(editing?'b':'s')+'" data-act="'+(editing?'pay-account-save':'pay-edit-toggle')+'" data-id="'+ek+'">'+(editing?'Guardar cambios':'Editar')+'</button></div>'};
  const bankCards=(type,title,items)=>items.map((x,i)=>accCard("pay_"+type+"_"+i,(i+1)+". "+x.name,
-  '<div class="row2">'+field(type,i,"holder","Nombre del titular",x.holder)+field(type,i,"doc","Identificación",x.doc)+field(type,i,type==="transfer"?"account":"phone",type==="transfer"?"Número de cuenta":"Número de teléfono",type==="transfer"?x.account:x.phone)+'</div>')).join("");
+  '<div class="row2">'+field(type,i,"holder","Nombre del titular",x.holder)+field(type,i,"doc","Identificación",x.doc)+field(type,i,type==="transfer"?"account":"phone",type==="transfer"?"Número de cuenta":"Número de teléfono",type==="transfer"?x.account:x.phone)+'</div>'+editControls(type,i))).join("");
  const transfer=accCard("pay_transfer","Transferencia bancaria (bolívares)",bankCards("transfer","",accounts.transfer)+'<button class="s" data-act="pay-bank-add" data-id="transfer">+ Agregar nuevo banco</button>');
  const mobile=accCard("pay_mobile","Pago móvil",bankCards("mobile","",accounts.mobile)+'<button class="s" data-act="pay-bank-add" data-id="mobile">+ Agregar nuevo pago móvil</button>');
- const binance=accCard("pay_binance","1. BINANCE",'<div class="row2">'+field("binance",0,"holder","Nombre del titular",accounts.binance.holder)+field("binance",0,"user","Usuario de pago",accounts.binance.user)+field("binance",0,"currency","Tipo de moneda",accounts.binance.currency,"Ej. USDT, USDC")+'</div>');
+ const binance=accCard("pay_binance","1. BINANCE",'<div class="row2">'+field("binance",0,"holder","Nombre del titular",accounts.binance.holder)+field("binance",0,"user","Usuario de pago",accounts.binance.user)+field("binance",0,"currency","Tipo de moneda",accounts.binance.currency,"Ej. USDT, USDC")+'</div>'+editControls("binance",0));
  const zelle=accCard("pay_zelle","2. Zelle",'<p class="mu">Para recibir un pago por Zelle, configura el nombre del beneficiario y el correo electrónico o teléfono asociado a su cuenta.</p><div class="row2">'+field("zelle",0,"holder","Nombre completo del beneficiario",accounts.zelle.holder)+field("zelle",0,"email","Correo electrónico registrado en Zelle",accounts.zelle.email)+field("zelle",0,"phone","Teléfono registrado en Zelle (opcional)",accounts.zelle.phone)+'</div>');
  const online=accCard("pay_online","Pagos en línea (dólares)",binance+zelle+'<button class="s" data-act="pay-extra-add">+ Agregar nuevo método de pago</button>');
  const records=(S.cfg.find(x=>x.id==="membership_payments")||{list:[]}).list||[];
@@ -937,6 +938,8 @@ document.addEventListener("click",async e=>{
   else if(a==="pay-back"){tab="membresia";render()}
   else if(a==="pay-method"){G.pay.method=id;G.pay.bank=id.startsWith("extra:")?"custom":"";render()}
   else if(a==="pay-bank"){G.pay.bank=id;render()}
+  else if(a==="pay-edit-toggle"){G.payEdit=G.payEdit||{};G.payEdit[id]=true;render()}
+  else if(a==="pay-account-save"){const cu=curUser();if(!cu||!["admin","maestro"].includes(cu.role))return;const c=G.paycfg||payConfig();await put("cfg",Object.assign({id:"payment_config"},c));G.payEdit=G.payEdit||{};G.payEdit[id]=false;toast("Datos de pago guardados",true);render()}
   else if(a==="pay-bank-add"){const c=payConfig();c.accounts=c.accounts||G.paycfg.accounts;const list=c.accounts[id];if(!Array.isArray(list))return;list.push({name:"Nuevo banco",holder:"",doc:"",account:"",phone:""});G.paycfg=c;await put("cfg",Object.assign({id:"payment_config"},c));render()}
   else if(a==="paycfg-save"){const cu=curUser();if(!cu||!["admin","maestro"].includes(cu.role))return;await put("cfg",Object.assign({id:"payment_config"},payConfig()));toast("Datos de pago guardados",true);render()}
   else if(a==="pay-extra-add"){const cu=curUser();if(!cu||!["admin","maestro"].includes(cu.role))return;const name=prompt("Nombre del nuevo método de pago:");if(!name||!name.trim())return;const c=payConfig();c.extra=c.extra||[];c.extra.push({id:"m"+Date.now(),name:name.trim(),details:"Configurar instrucciones con el administrador",currency:"USD"});await put("cfg",Object.assign({id:"payment_config"},c));toast("Nuevo método agregado",true);render()}
