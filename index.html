@@ -983,7 +983,7 @@ document.addEventListener("click",async e=>{
   else if(a==="xo-x"){G.xm.open=false;drawModal()}
   else if(a==="xo-ok"){G.xm.open=false;drawModal();await(G.xo.tipo==="mov"?exportMov(G.xo.filt==="si"):exportXl("inv",{filt:G.xo.filt}))}
   else if(a==="acc"){G.ac=G.ac||{};G.ac[id]=!G.ac[id];render()}
-  else if(a==="cren"){const cu=curUser();if(!cu||cu.role!=="admin")return;const i=id.indexOf("|"),k=id.slice(0,i),old=id.slice(i+1),nn=(prompt("Nuevo nombre:",old)||"").trim();if(!nn||nn===old)return;
+  else if(a==="cren"){const cu=curUser();if(!canManageAdmin())return;const i=id.indexOf("|"),k=id.slice(0,i),old=id.slice(i+1),nn=(prompt("Nuevo nombre:",old)||"").trim();if(!nn||nn===old)return;
     const cat=clasCat();if(cat[k].some(x=>x!==old&&x.toLowerCase()===nn.toLowerCase())){alert("Ya existe una opción con ese nombre.");return}
     cat[k]=cat[k].filter(x=>x!==old);if(!cat[k].includes(nn))cat[k].push(nn);await put("cfg",Object.assign({id:"clas"},cat));
     for(const q of S.prod.filter(q=>q[k]===old))await put("prod",Object.assign({},q,{[k]:nn}));render()}
@@ -1124,7 +1124,7 @@ async function clasSave(o){const out={},cat=clasCat();let ch=false;
     if(v){const ex=cat[k].find(x=>x.toLowerCase()===v.toLowerCase());if(ex)v=ex;else{cat[k].push(v);ch=true}}out[k]=v}
   if(ch)await put("cfg",Object.assign({id:"clas"},cat));return out}
 const accCard=(k,t,body)=>{const o=G.ac&&G.ac[k];return `<div class="card"><h2 class="clk" data-act="acc" data-id="${k}" style="margin:0;cursor:pointer;user-select:none">${o?"▾":"▸"} ${t}</h2>${o?`<div style="margin-top:10px">${body}</div>`:""}</div>`};
-function negCard(){const cu=curUser();if(!cu||cu.role!=="admin")return"";if(!G.ng)G.ng=Object.assign({n:"",rif:"",dir:"",tel:""},negDoc());
+function negCard(){const cu=curUser();if(!canManageAdmin())return"";if(!G.ng)G.ng=Object.assign({n:"",rif:"",dir:"",tel:""},negDoc());
   return accCard("neg","Datos del negocio (para facturas y cotizaciones)",`<div class="row">${L("Nombre o razón social",I("ng","n"))}${L("RIF",I("ng","rif"))}${L("Teléfono",I("ng","tel"))}${L("Dirección",I("ng","dir"))}</div><p><button class="b" data-act="neg-ok">Guardar</button></p><p class="mu">Estos datos aparecen en el encabezado del recibo y de la cotización.</p>`)}
 function clasCard(k){const cu=curUser();if(!cu||cu.role!=="admin")return"";const l=CLAS.find(x=>x[0]===k)[1],pl={lin:"Líneas",sub:"Sublíneas",mar:"Marcas",tip:"Tipos"}[k],o=clasOpts(k);
   return accCard("cl_"+k,pl,(o.length?`<div class="t"><table><tr><th>${l}</th><th>Productos</th><th></th></tr>${o.map(x=>`<tr><td>${esc(x)}</td><td>${S.prod.filter(p=>p[k]===x).length}</td><td><div class="acc"><button class="s" data-act="cren" data-id="${k}|${esc(x)}">✏️ Renombrar</button><button class="s d" data-act="cdel" data-id="${k}|${esc(x)}">Eliminar</button></div></td></tr>`).join("")}</table></div>`:`<p class="mu">No hay ${pl.toLowerCase()} guardadas.</p>`)+`<p class="mu">Solo el administrador puede renombrar o eliminar. Al renombrar se actualizan los productos que la usan; al eliminar, esos productos quedan sin ese dato. Las opciones nuevas se crean al editar un producto o al crear uno en una compra.</p>`)}
