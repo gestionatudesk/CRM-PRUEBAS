@@ -533,6 +533,7 @@ th{background:#edf3fa;color:#536a83}
 :root[data-theme="dark"] .legal-hero,:root[data-theme="dark"] .member-hero{background:linear-gradient(135deg,#20364f,#17283b);border-color:#3b5673}
 .legal-grid,.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .legal-item,.plan-item{border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:15px;min-width:0}
+.plan-item{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;outline:none}.plan-item:hover,.plan-item:focus-visible{border:2px solid var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent),0 10px 24px color-mix(in srgb,var(--ac) 18%,transparent);transform:translateY(-2px)}
 .legal-item h3,.plan-item h3{font-size:15px;margin:0 0 7px}
 .legal-item p,.plan-item p{font-size:13px;color:var(--mu);margin:0;line-height:1.55}
 .plan-price{font-size:27px;font-weight:850;letter-spacing:-.04em;margin:8px 0}
@@ -610,6 +611,7 @@ async function init(){
   if(db){Object.keys(S).forEach(c=>db.collection(c).onSnapshot(sn=>{S[c]=sn.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{}))}
   else{try{const j=JSON.parse(localStorage.getItem("crm-cig2")||"null");if(j)Object.assign(S,j)}catch(e){}$("#st").textContent="Los datos se guardan solo en este navegador."}
   SES=sesLoad();try{if(localStorage.getItem("crm-rem")==="1"){G.lg.rem=true;G.lg.u=localStorage.getItem("crm-user")||""}}catch(e){}
+  const paymentParams=new URLSearchParams(location.search);if(paymentParams.get("paymentWindow")==="1"){G.pay={plan:paymentParams.get("plan")||"",price:num(paymentParams.get("price")),method:"",bank:""}}
   applyTheme();
   if(!db){await pullRemote();lsSave()}
   try{const rr=rates(),today=new Date().toISOString().slice(0,10);if(rr.fecha!==today){const fresh=await fetchTasas();await put("cfg",{id:"rates",oficial:fresh.o,binance:fresh.b,fecha:today,hist:[{f:today,oficial:fresh.o,binance:fresh.b}].concat(rr.hist||[]).slice(0,60)})}}catch(e){}
@@ -618,6 +620,8 @@ async function init(){
 function render(){
   migrarClas();asignarCodigosClientes();const cu=curUser();
   if(!cu){$("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("#v").innerHTML=vLogin();drawModal();return}
+  const paymentWindow=new URLSearchParams(location.search).get("paymentWindow")==="1";
+  if(paymentWindow){$("#nav").style.display="none";$("#rt").style.display="none";tab="pagos";$("#v").innerHTML='<div class="member-hero"><span class="legal-pill">Membresía</span><h2>Pago de membresía</h2><p class="mu">Completa el pago del plan seleccionado.</p></div>'+vPagos();drawModal();return}
   $("#nav").style.display="";$("#rt").style.display="";
   const AT=TABS.filter(t=>!PERM[cu.role]||PERM[cu.role].includes(t[0]));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
   const r=rates(),tv=tvOf(r);
@@ -942,8 +946,8 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
   const bt=e.target.closest("[data-act]");if(!bt)return;const a=bt.dataset.act,id=bt.dataset.id;if(CRIT.has(a)){if(BUSY)return;BUSY=true}
   const r=rates(),tv=tvOf(r),iso=new Date().toISOString(),IV=inv();
   try{
-  if(a==="plan-select"){const z=id.split("|");G.pay={plan:z[0],price:num(z[1]),method:"",bank:""};tab="pagos";render()}
-  else if(a==="pay-back"){tab="membresia";render()}
+  if(a==="plan-select"){const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("plan",z[0]);url.searchParams.set("price",z[1]);const win=window.open(url.toString(),"_blank");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
+  else if(a==="pay-back"){if(new URLSearchParams(location.search).get("paymentWindow")==="1"){window.close()}else{tab="membresia";render()}}
   else if(a==="pay-method"){G.pay.method=id;G.pay.bank=id.startsWith("extra:")?"custom":"";render()}
   else if(a==="pay-bank"){G.pay.bank=id;render()}
   else if(a==="pay-edit-toggle"){G.payEdit=G.payEdit||{};G.payEdit[id]=true;render()}
