@@ -19,6 +19,7 @@
 html{background:var(--bg)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.payment-window main{max-width:760px;padding:18px}body.payment-window #v{padding-bottom:24px}
 main{max-width:980px;margin:0 auto;padding:12px}
 h1{font-size:20px;margin:6px 0 4px}h2{font-size:16px;margin:0 0 10px}
 nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:40;background:var(--bg);margin:0 -12px 6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 60px 8px 12px;border-bottom:1px solid var(--bd)}
@@ -533,7 +534,7 @@ th{background:#edf3fa;color:#536a83}
 :root[data-theme="dark"] .legal-hero,:root[data-theme="dark"] .member-hero{background:linear-gradient(135deg,#20364f,#17283b);border-color:#3b5673}
 .legal-grid,.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .legal-item,.plan-item{border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:15px;min-width:0}
-.plan-item{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;outline:none}.plan-item:hover,.plan-item:focus-visible{border:2px solid var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent),0 10px 24px color-mix(in srgb,var(--ac) 18%,transparent);transform:translateY(-2px)}
+.plan-item{position:relative;border:1px solid var(--bd);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease,background-color .18s ease;outline:none}.plan-item:hover,.plan-item:focus-visible{border:2px solid var(--ac)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 28%,transparent),0 12px 28px color-mix(in srgb,var(--ac) 24%,transparent)!important;background:color-mix(in srgb,var(--ac) 9%,var(--card));transform:translateY(-3px);z-index:1}.plan-item:active{transform:translateY(-1px)}@media(hover:hover){button.plan-item:hover{cursor:pointer}}
 .legal-item h3,.plan-item h3{font-size:15px;margin:0 0 7px}
 .legal-item p,.plan-item p{font-size:13px;color:var(--mu);margin:0;line-height:1.55}
 .plan-price{font-size:27px;font-weight:850;letter-spacing:-.04em;margin:8px 0}
@@ -567,7 +568,7 @@ const bs=n=>(n||0).toLocaleString("es-VE",{maximumFractionDigits:2})+" Bs";
 const usd=n=>"$"+(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=i=>new Date(i).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const TABS=[["resumen","Resumen"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["pagos","Pagos"],["admin","Admin"]];
+const TABS=[["resumen","Resumen"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["admin","Admin"]];
 const PL={u:"Unidad",c:"Caja",b:"Brazo"};
 const SEED=[["consul","grande",20,1.43,1.4,120],["belmont","grande",20,2.64,1.4,200],["universal","grande",20,1.71,1.4,140],["lucky red","grande",20,2.81,1.4,220],["lucky nova","grande",20,3.04,1.4,250],["lucky cosmic","grande",20,3.04,1.4,250],["viceroy","grande",20,1.63,1.4,130],["belmont pequeño","pequeño",10,1.536,1.4,200],["pall mall","grande",20,0.83,1.5,80]];
 let tab="resumen",db=null,cart=[];
@@ -621,7 +622,7 @@ function render(){
   migrarClas();asignarCodigosClientes();const cu=curUser();
   if(!cu){$("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("#v").innerHTML=vLogin();drawModal();return}
   const paymentWindow=new URLSearchParams(location.search).get("paymentWindow")==="1";
-  if(paymentWindow){$("#nav").style.display="none";$("#rt").style.display="none";tab="pagos";$("#v").innerHTML='<div class="member-hero"><span class="legal-pill">Membresía</span><h2>Pago de membresía</h2><p class="mu">Completa el pago del plan seleccionado.</p></div>'+vPagos();drawModal();return}
+  if(paymentWindow){document.body.classList.add("payment-window");$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML='<div class="member-hero"><span class="legal-pill">Membresía</span><h2>Pago de membresía</h2><p class="mu">Completa el pago del plan seleccionado.</p></div>'+vPagos();drawModal();return}
   $("#nav").style.display="";$("#rt").style.display="";
   const AT=TABS.filter(t=>!PERM[cu.role]||PERM[cu.role].includes(t[0]));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
   const r=rates(),tv=tvOf(r);
@@ -946,7 +947,7 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
   const bt=e.target.closest("[data-act]");if(!bt)return;const a=bt.dataset.act,id=bt.dataset.id;if(CRIT.has(a)){if(BUSY)return;BUSY=true}
   const r=rates(),tv=tvOf(r),iso=new Date().toISOString(),IV=inv();
   try{
-  if(a==="plan-select"){const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("plan",z[0]);url.searchParams.set("price",z[1]);const win=window.open(url.toString(),"_blank");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
+  if(a==="plan-select"){const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("plan",z[0]);url.searchParams.set("price",z[1]);const win=window.open(url.toString(),"_blank","popup=yes,width=560,height=850,resizable=yes,scrollbars=yes");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
   else if(a==="pay-back"){if(new URLSearchParams(location.search).get("paymentWindow")==="1"){window.close()}else{tab="membresia";render()}}
   else if(a==="pay-method"){G.pay.method=id;G.pay.bank=id.startsWith("extra:")?"custom":"";render()}
   else if(a==="pay-bank"){G.pay.bank=id;render()}
