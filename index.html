@@ -1001,22 +1001,12 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
   else if(a==="cp-x"){G.cp.open=false;drawModal()}
   else if(a==="cp-ok"){const g=comGroups().find(x=>x.k===G.cp.k),it=g?g.items.filter(x=>x.cr&&!x.pagada&&!x.anu):[];if(!it.length)return;const hasUsd=it.every(x=>x.usdTotal!=null),ofi=num(r.oficial)||1,usdSum=hasUsd?it.reduce((a,x)=>a+num(x.usdTotal),0):0,tot=hasUsd?usdSum*ofi:it.reduce((a,x)=>a+num(x.tb),0),bp=buildPg(tot,hasUsd?ofi:(it[0].mon==="USD"?num(it[0].tasa):ofi));if(bp.err){alert(bp.err);return}
     for(const x of it){const sh=hasUsd?num(x.usdTotal)/usdSum:num(x.tb)/tot;await put("compra",Object.assign({},x,{pagada:true,fp:iso,pagadoPor:(curUser()||{}).n||((curUser()||{}).u)||"",pagadoPorUsuario:(curUser()||{}).u||"",pg:bp.pg.map(q=>Object.assign({},q,{m:q.m*sh},q.mo!=null?{mo:q.mo*sh}:{}))}))}G.cp.open=false;toast("Pago registrado",true);render()}
-  else if(a==="un"){G.un={open:true,u:"",pw:"",role:"ventas"};drawModal()}
+  else if(a==="un"){G.un={open:true,u:"",n:"",email:"",phone:"",pw:"",role:"ventas"};drawModal()}
   else if(a==="un-x"){G.un.open=false;drawModal()}
-  else if(a==="un-ok"){const g=G.un,u=(g.u||"").trim().toLowerCase(),cu=curUser();if(!canManageAdmin())return;
-    if(cu.role==="admin"&&g.role==="maestro"){alert("Solo el usuario maestro puede crear otro usuario maestro.");return}
-    if(!/^[a-z0-9._-]{3,20}$/.test(u)){alert("El usuario debe tener entre 3 y 20 letras, números, punto, guion o guion bajo, sin espacios.");return}
-    if(users().some(x=>x.u===u)){alert("Ese usuario ya existe.");return}if((g.pw||"").length<4){alert("La contraseña debe tener al menos 4 caracteres.");return}if(!ROLES[g.role]){alert("Elige un rol.");return}
-    await setUsers(users().concat([{u,n:u.charAt(0).toUpperCase()+u.slice(1),role:g.role,h:await sha(g.pw),pw:g.pw,on:true}]));G.un={open:false,u:"",pw:"",role:"ventas"};toast("Usuario creado",true);render()}
-  else if(a==="ue"){const x=users().find(z=>z.u===id);if(!x)return;G.ue={open:true,u:id,n:x.n,role:x.role,on:x.on===false?"0":"1",pw:x.pw||""};drawModal()}
+  else if(a==="un-ok"){const g=G.un;if(!canManageAdmin())return;if(!g.n||!g.email||!g.phone||!g.u||!g.pw){alert("Completa todos los campos.");return}try{await sbCall("create-staff",{full_name:g.n,email:g.email,phone:g.phone,username:g.u,password:g.pw,role:g.role});await cloudLoadContext();G.un.open=false;toast("Usuario creado",true);render()}catch(err){alert(err.message)}}
+  else if(a==="ue"){const x=(cloudContext?.team||[]).find(z=>z.user_id===id);if(!x)return;G.ue={open:true,u:id,n:x.full_name,role:x.role,on:x.is_active?"1":"0",pw:""};drawModal()}
   else if(a==="ue-x"){G.ue.open=false;drawModal()}
-  else if(a==="ue-ok"){const g=G.ue,x=users().find(z=>z.u===g.u),cu=curUser();if(!x||!canManageAdmin())return;
-    const self=x.u===cu.u,nn=(g.n||"").trim()||x.n,role=self?x.role:g.role,on=self?true:g.on!=="0";
-    if(cu.role==="admin"&&x.role==="maestro"){alert("Los administradores no pueden modificar al usuario maestro.");return}
-    if(cu.role==="admin"&&(x.role==="admin"&&(role!=="admin"||!on)||role==="maestro")){alert("Solo el usuario maestro puede desactivar, cambiar el rol o administrar cuentas de administrador y maestro.");return}
-    if(!self&&x.role==="admin"&&(role!=="admin"||!on)&&!users().some(z=>z.role==="admin"&&z.on!==false&&z.u!==x.u)){alert("Debe quedar al menos un administrador activo.");return}
-    const upd={n:nn,role,on};if((g.pw||"")!==(x.pw||"")){if((g.pw||"").length<4){alert("La clave debe tener al menos 4 caracteres.");return}upd.h=await sha(g.pw);upd.pw=g.pw}
-    await setUsers(users().map(z=>z.u===x.u?Object.assign({},z,upd):z));G.ue.open=false;toast("Usuario actualizado",true);render()}
+  else if(a==="ue-ok"){const g=G.ue;try{await sbCall("update-staff",{user_id:g.u,full_name:g.n,role:g.role,is_active:g.on==="1",password:g.pw||""});await cloudLoadContext();G.ue.open=false;toast("Usuario actualizado",true);render()}catch(err){alert(err.message)}}
   else if(a==="cano"){G.ca={open:true,k:id,mot:""};drawModal()}
   else if(a==="ca-x"){G.ca.open=false;drawModal()}
   else if(a==="ca-ok"){const g=comGroups().find(x=>x.k===G.ca.k),it=g?g.items.filter(x=>!x.anu):[],mot=(G.ca.mot||"").trim();if(!it.length)return;if(!mot){alert("Escribe el motivo de la anulación.");return}
