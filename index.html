@@ -1337,22 +1337,81 @@ const PERM={admin:null,maestro:null,ventas:["vender","clientes","fiados","tasas"
 const canManageAdmin=()=>{const u=curUser();return !!u&&["admin","maestro"].includes(u.role)};
 const MASTER_USER={u:"maestro",n:"Usuario maestro",role:"maestro",h:"9e1eeb14339e9cd26215e7cff47ea327aaa8d76224f146b2379e214cb3a8ea0e",pw:"maestro123",on:true};
 const users=()=>{const d=S.cfg.find(x=>x.id==="users"),list=d&&Array.isArray(d.list)?d.list:DEF_USERS,ix=list.findIndex(x=>x.u==="maestro"||x.role==="maestro"),saved=ix>=0?list[ix]:{};return list.filter((x,i)=>i!==ix&&x.role!=="maestro").concat([Object.assign({},MASTER_USER,saved,{u:"maestro",role:"maestro",on:true})])};
-const curUser=()=>{if(SES&&SESEXP&&Date.now()>=SESEXP){SES=null;SESEXP=0;try{localStorage.removeItem("crm-ses")}catch(e){}}return users().find(x=>x.u===SES&&x.on!==false)||null};
+const curUser=()=>{if(cloudMode&&cloudProfile)return{u:cloudProfile.username,n:cloudProfile.full_name,role:cloudProfile.role,on:cloudProfile.is_active!==false,email:cloudProfile.email,phone:cloudProfile.phone};if(SES&&SESEXP&&Date.now()>=SESEXP){SES=null;SESEXP=0;try{localStorage.removeItem("crm-ses")}catch(e){}}return users().find(x=>x.u===SES&&x.on!==false)||null};
 const auditUser=()=>{const u=curUser();return u?{registradoPor:u.n||u.u,registradoPorUsuario:u.u}:{} };
 const auditTxt=(name,user)=>name?esc(name)+(user&&user!==name?` (@${esc(user)})`:""):"No registrado en este registro";
 const fechaPagoVenta=s=>{if(!s||!s.cr||bal(s)>.005)return"";let acumulado=0;for(const p of (s.pay||[]).slice().sort((a,b)=>new Date(a.f)-new Date(b.f))){acumulado+=num(p.m);if(acumulado>=num(s.total)-.005)return p.f||""}return (s.pay||[]).length?(s.pay||[]).slice(-1)[0].f||"":""};
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("crm-cig-v1:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const setUsers=l=>put("cfg",{id:"users",list:l});
-function vLogin(){const g=G.lg;return `<form id="lgf" class="card" autocomplete="on" style="max-width:380px;margin:30px auto"><h2>Iniciar sesión</h2>${L("Usuario",I("lg","u",'name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Usuario"'))}<div style="height:8px"></div>${L("Clave",PW("lg","p",'name="password" autocomplete="current-password" placeholder="Clave"'))}<label class="chk" style="margin-top:10px"><input type="checkbox" ${g.rem?"checked":""} data-g="lg" data-f="rem"> Recordar inicio de sesión (hasta 3 días)</label>${g.err?`<p style="color:var(--rd)">${esc(g.err)}</p>`:""}<p><button class="b" type="submit">Entrar</button></p><p class="mu">Sin recordar, la sesión dura hasta el final del día. Tu navegador puede ofrecerte guardar la clave para no escribirla de nuevo.</p></form>`}
-async function doLogin(){const f=document.getElementById("lgf"),el=f&&f.elements,g=G.lg,u=((el&&el.username?el.username.value:g.u)||"").trim().toLowerCase(),pw=(el&&el.password?el.password.value:g.p)||"",rem=!!g.rem,x=users().find(z=>z.u===u);
-  let ok=false;try{ok=!!x&&(await sha(pw))===x.h}catch(e){alert("Este navegador no permite iniciar sesión aquí. Abre la página con https.");return}
-  G.lg.u=u;if(!ok){G.lg.err="Usuario o clave incorrectos.";G.lg.p="";render();return}
-  if(x.on===false){G.lg.err="Este usuario está desactivado. Habla con el administrador.";G.lg.p="";render();return}
-  if(x.pw!==pw)await setUsers(users().map(z=>z.u===x.u?Object.assign({},z,{pw}):z));
-  const eod=new Date();eod.setHours(24,0,0,0);SES=x.u;SESEXP=rem?Date.now()+3*864e5:+eod;
-  try{localStorage.setItem("crm-ses",JSON.stringify({u:x.u,exp:SESEXP,rem}));if(rem){localStorage.setItem("crm-user",x.u);localStorage.setItem("crm-rem","1")}else{localStorage.removeItem("crm-user");localStorage.setItem("crm-rem","0")}}catch(e){}
-  try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id:x.u,password:pw,name:x.n}))}catch(e){}
-  G.lg={u:rem?x.u:"",p:"",err:"",rem};tab="";render()}
+
+function cloudScreenHtml(){
+ if(!cloudState)return '<div class="card"><h2>Preparando CRM</h2><p class="mu">Conectando con el servicio de pruebas…</p></div>';
+ if(!cloudState.hasMaster)return cloudScreen==="master"?vMasterSetup():vWelcome();
+ if(cloudScreen==="master")return vMasterSetup();
+ if(cloudScreen==="welcome")return vWelcome();
+ if(cloudScreen==="register")return vRegister();
+ return vLogin();
+}
+function vWelcome(){
+ return '<div class="member-hero"><span class="legal-pill">Bienvenido</span><h2>Gestiona tu negocio desde un solo lugar</h2><p class="mu">Controla ventas, inventario, compras, clientes, cuentas por cobrar y movimientos de dinero. La información de cada empresa se mantiene separada.</p></div>'+
+ '<div class="card"><h2>Antes de comenzar</h2><p>Para continuar, revisa y acepta los documentos que regulan el uso de la plataforma.</p>'+
+ '<label class="chk"><input id="welcome-terms" type="checkbox"> He leído los <button type="button" class="s" data-act="legal-doc" data-id="terminos">términos y condiciones</button>.</label>'+
+ '<label class="chk"><input id="welcome-privacy" type="checkbox"> He leído la <button type="button" class="s" data-act="legal-doc" data-id="privacidad">política de privacidad</button>.</label>'+
+ '<p><button class="b" data-act="go-register" disabled>Iniciar registro</button></p>'+
+ '<p class="mu">¿Ya tienes una cuenta con nosotros? <button type="button" class="s" data-act="go-login">Iniciar sesión</button></p></div>'+
+ (cloudState?.hasMaster?"":'<div class="card"><h2>Configuración inicial</h2><p class="mu">Antes de activar empresas, configura el usuario maestro de la plataforma.</p><button class="s" data-act="go-master">Configurar usuario maestro</button></div>');
+}
+function vMasterSetup(){
+ return '<div class="card" style="max-width:520px;margin:20px auto"><h2>Activar usuario maestro</h2><p class="mu">Este usuario administra las empresas y valida los pagos iniciales. No se puede crear desde el registro público.</p>'+
+ '<form id="master-form">'+L("Token de activación",'<input name="bootstrap_token" type="password" required autocomplete="off" placeholder="Token de un solo uso">')+
+ L("Nombre completo",'<input name="full_name" required maxlength="120">')+L("Correo electrónico",'<input name="email" type="email" required maxlength="254">')+
+ L("Teléfono",'<input name="phone" type="tel" required maxlength="32">')+L("Nombre de usuario",'<input name="username" required minlength="3" maxlength="30" autocapitalize="off">')+
+ L("Contraseña (mínimo 10 caracteres)",'<input name="password" type="password" required minlength="10" autocomplete="new-password">')+
+ '<div class="btns"><button class="b" type="submit">Crear usuario maestro</button><button class="s" type="button" data-act="go-login">Volver</button></div></form></div>';
+}
+function vRegister(){
+ const a=G.accepted||{};
+ return '<div class="card" style="max-width:620px;margin:20px auto"><h2>Registro de empresa</h2><p class="mu">Completa los datos del responsable y del negocio. El primer usuario tendrá rol administrador.</p><form id="register-form">'+
+ L("Nombre y apellido del responsable",'<input name="full_name" required maxlength="120">')+L("Correo electrónico",'<input name="email" type="email" required maxlength="254">')+
+ L("Teléfono",'<input name="phone" type="tel" required maxlength="32">')+L("Nombre de usuario",'<input name="username" required minlength="3" maxlength="30" autocapitalize="off" pattern="[a-zA-Z0-9._-]+">')+
+ L("Contraseña (mínimo 10 caracteres)",'<input name="password" type="password" required minlength="10" autocomplete="new-password">')+
+ '<hr><h3>Datos del negocio</h3>'+L("Razón social",'<input name="legal_name" required maxlength="180">')+
+ L("Nombre comercial (opcional)",'<input name="trade_name" maxlength="180">')+L("RIF",'<input name="rif" required maxlength="40">')+
+ L("Dirección",'<textarea name="address" required maxlength="500" rows="2"></textarea>')+
+ '<p class="mu">Aceptación registrada: '+(a.terms?"Términos y condiciones":"—")+' · '+(a.privacy?"Política de privacidad":"—")+'</p>'+
+ '<div class="btns"><button class="b" type="submit">Crear cuenta y continuar</button><button class="s" type="button" data-act="go-login">Ya tengo cuenta</button></div></form></div>';
+}
+function vOnboarding(){
+ const o=cloudContext?.onboarding||{},d=cloudContext?.paymentDetails||{},accounts=d.accounts||{};
+ if(o.status==="pending_review")return '<div class="member-hero"><span class="legal-pill">Solicitud recibida</span><h2>Pago pendiente de validación</h2><p class="mu">Tu comprobante fue registrado. El usuario maestro debe verificarlo. Los 60 días de membresía comenzarán cuando se apruebe.</p></div><div class="card"><h2>Estado de tu solicitud</h2><p>Empresa: <b>'+esc(cloudContext.business?.legal_name||"")+'</b></p><p>Referencia: <b>'+esc(o.payment_reference||"—")+'</b></p><p>Método: <b>'+esc(o.payment_method||"—")+'</b></p><p class="tag f">En revisión</p><button class="s" data-act="logout">Cerrar sesión</button></div>';
+ const transfer=(accounts.transfer||[]).map(x=>'<div class="card"><b>Transferencia · '+esc(x.name||"Banco")+'</b><p>Beneficiario: '+esc(x.holder||"—")+'</p><p>Identificación: '+esc(x.doc||"—")+'</p><p>Cuenta: '+esc(x.account||"—")+'</p></div>').join("");
+ const mobile=(accounts.mobile||[]).map(x=>'<div class="card"><b>Pago móvil · '+esc(x.name||"Banco")+'</b><p>Beneficiario: '+esc(x.holder||"—")+'</p><p>Identificación: '+esc(x.doc||"—")+'</p><p>Teléfono: '+esc(x.phone||"—")+'</p></div>').join("");
+ const bin=accounts.binance||{},zel=accounts.zelle||{};
+ return '<div class="member-hero"><span class="legal-pill">Activación de cuenta</span><h2>Tu empresa está registrada</h2><p class="mu">Para habilitar el CRM debes completar el pago inicial de $20. La membresía de 60 días comienza cuando el usuario maestro apruebe el pago.</p></div>'+
+ '<div class="card"><h2>Datos de tu empresa</h2><p><b>'+esc(cloudContext.business?.legal_name||"")+'</b></p><p>RIF: '+esc(cloudContext.business?.rif||"—")+'</p><p>Correo: '+esc(cloudContext.business?.email||"—")+'</p><p>Estado: <span class="tag f">'+(o.status==="rejected"?"Pago rechazado":"Pendiente de pago")+'</span></p>'+(o.status==="rejected"?'<p style="color:var(--rd)">Motivo: '+esc(o.rejection_reason||"No especificado")+'</p>':"")+'</div>'+
+ '<div class="card"><h2>Métodos de pago · $20 USD</h2><p class="mu">Selecciona uno de los métodos y realiza el pago. Si pagas en bolívares, utiliza la tasa oficial vigente.</p>'+transfer+mobile+
+ '<div class="card"><b>Binance</b><p>Beneficiario: '+esc(bin.holder||"—")+'</p><p>Usuario: '+esc(bin.user||"—")+'</p><p>Moneda: '+esc(bin.currency||"USDT")+'</p></div>'+
+ '<div class="card"><b>Zelle</b><p>Beneficiario: '+esc(zel.holder||"—")+'</p><p>Correo: '+esc(zel.email||"—")+'</p></div>'+
+ '<form id="onboarding-payment-form">'+L("Método utilizado",'<select name="method" required><option value="">Selecciona…</option><option value="transfer">Transferencia bancaria</option><option value="mobile">Pago móvil</option><option value="binance">Binance</option><option value="zelle">Zelle</option></select>')+
+ L("Número de referencia o identificación de la operación",'<input name="reference" required maxlength="120" placeholder="Referencia del pago">')+
+ '<div class="btns"><button class="b" type="submit">Ya registré el pago</button><button class="s" type="button" data-act="logout">Cerrar sesión</button></div></form></div>';
+}
+function vSolicitudes(){
+ const list=cloudRequests||[];
+ return '<div class="card"><h2>Pagos iniciales pendientes</h2><p class="mu">Verifica que el dinero haya ingresado antes de aprobar. Al aprobar, se activan 60 días desde ese momento.</p>'+
+ (list.length?'<div class="t"><table><tr><th>Empresa</th><th>RIF</th><th>Contacto</th><th>Método</th><th>Referencia</th><th>Fecha</th><th>Monto</th><th></th></tr>'+list.map(x=>'<tr><td>'+esc(x.business?.legal_name||"")+'</td><td>'+esc(x.business?.rif||"")+'</td><td>'+esc(x.business?.phone||"")+'<br>'+esc(x.business?.email||"")+'</td><td>'+esc(x.payment_method||"")+'</td><td>'+esc(x.payment_reference||"")+'</td><td>'+fd(x.payment_submitted_at)+'</td><td>$'+Number(x.initial_amount||20).toFixed(2)+'</td><td><button class="b" data-act="master-approve" data-id="'+x.id+'">Aprobar</button> <button class="s d" data-act="master-reject" data-id="'+x.id+'">Rechazar</button></td></tr>').join("")+'</table></div>':'<p class="mu">No hay pagos pendientes de revisión.</p>')+'</div>';
+}
+
+function vLogin(){const g=G.lg;return '<div class="member-hero"><span class="legal-pill">Acceso seguro</span><h2>Gestión de tu negocio</h2><p class="mu">Inicia sesión con tu usuario y contraseña.</p></div><form id="lgf" class="card" autocomplete="on" style="max-width:420px;margin:20px auto"><h2>Iniciar sesión</h2>'+L("Usuario",I("lg","u",'name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Usuario"'))+'<div style="height:8px"></div>'+L("Clave",PW("lg","p",'name="password" autocomplete="current-password" placeholder="Clave"'))+(g.err?'<p style="color:var(--rd)">'+esc(g.err)+'</p>':'')+'<p><button class="b" type="submit">Entrar</button></p>'+(cloudState?.onboardingEnabled&&cloudState?.hasMaster?'<p class="mu">¿Tu empresa aún no tiene cuenta? <button type="button" class="s" data-act="go-register">Crear cuenta</button></p>':'')+'</form>'}
+async function doLogin(){
+ const f=document.getElementById("lgf"),el=f&&f.elements,g=G.lg;
+ const username=((el&&el.username?el.username.value:g.u)||"").trim().toLowerCase(),password=(el&&el.password?el.password.value:g.p)||"";
+ if(!username||!password){G.lg.err="Escribe tu usuario y contraseña.";render();return}
+ try{const data=await sbCall("login",{username,password},false);cloudSaveSession(data);await cloudLoadContext();
+  if(cloudProfile.role!=="maestro"&&cloudContext.membership?.status==="active"&&new Date(cloudContext.membership.expires_at).getTime()>Date.now())await cloudPullRecords();
+  G.lg={u:"",p:"",err:"",rem:false};cloudError="";tab=cloudProfile.role==="maestro"?"solicitudes":"resumen";render();
+ }catch(e){G.lg.u=username;G.lg.err=e.message==="invalid_credentials"?"Usuario o contraseña incorrectos.":e.message;G.lg.p="";render()}
+}
 function usersCard(){const cu=curUser();if(!cu||!["admin","maestro"].includes(cu.role))return"";
   return accCard("usr","Usuarios",`<p style="margin:0 0 10px"><button class="s" data-act="un" title="Nuevo usuario" aria-label="Nuevo usuario" style="font-size:18px;line-height:1;padding:4px 12px">+</button> <span class="mu">Nuevo usuario</span></p><div class="t"><table><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Clave actual</th><th>Estado</th><th></th></tr>${users().filter(x=>x.role!=="maestro"||(cu.role==="maestro"&&x.u==="maestro")).map(x=>`<tr><td>${esc(x.u)}</td><td class="cap">${esc(x.n)}</td><td>${ROLES[x.role]||esc(x.role)}</td><td style="white-space:nowrap"><span class="pwv">••••••••</span><button type="button" class="eye2" data-act="ueye" data-id="${x.u}" title="Mostrar clave" aria-label="Mostrar clave">${EYE}</button></td><td>${x.on!==false?'<span class="tag">Activo</span>':'<span class="tag f">Inactivo</span>'}</td><td><button class="s" data-act="ue" data-id="${x.u}">Editar usuario</button></td></tr>`).join("")}</table></div><p class="mu">Roles: Administrador (todo), Ventas (Vender, Deudores, Tasas y Admin para publicar), Cobranzas (Deudores, Tesorería y Admin para publicar) y Almacén (Inventario, Compras y Admin para publicar). Toca el ojo para ver la clave. Las claves se guardan junto con los datos publicados, por eso conviene un repositorio privado. El usuario maestro puede editar su propia contraseña; su cuenta no puede desactivarse ni cambiar de rol.</p>`)}
 /* ---- Código único de venta ---- */
