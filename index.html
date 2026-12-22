@@ -978,6 +978,7 @@ function vGit(){
   <p class="mu">Si el repositorio es público, los archivos publicados (ventas, clientes y deudas) los puede ver cualquiera.</p></div>`+paymentAdmin()+usersCard()+negCard()+["lin","sub","mar","tip"].map(clasCard).join("")}
 
 document.addEventListener("input",e=>{const t=e.target,g=t.dataset&&t.dataset.g;if(!g)return;G[g][t.dataset.f]=t.type==="checkbox"?t.checked:t.value;if(t.dataset.f==="sp"){const x=$("#dcp");if(x)x.textContent=dcTxt()}if(g==="h"&&t.dataset.f==="q"){const x=$("#hl");if(x)x.innerHTML=hisTable()}if(/^r[vcurpt]$/.test(g)){render();return}if(g==="cq"){const x=$("#cl");if(x)x.innerHTML=comTable()}if(g==="cl"){const x=$("#clientes-list");if(x)x.innerHTML=clientesTable()}if(g==="pq"){const x=$("#pl");if(x)x.innerHTML=prodTable()}});
+document.addEventListener("change",e=>{if(e.target&&["welcome-terms","welcome-privacy"].includes(e.target.id)){const a=document.getElementById("welcome-terms")?.checked,b=document.getElementById("welcome-privacy")?.checked,btn=document.querySelector('[data-act="go-register"]');if(btn)btn.disabled=!(a&&b)}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pf){G[t.dataset.pf]={k:"ant",mes:t.value};render();return}if(t.dataset&&t.dataset.g&&(t.tagName==="SELECT"||t.dataset.f==="credit"))render()});
 let BUSY=false;const CRIT=new Set(["reg","buy","abono-go","cp-ok","pg-ok","gasto","ca-ok","an-ok","un-ok","ue-ok","ce-ok","up-ok","cadel","ptipo"]);
 document.addEventListener("input",e=>{const t=e.target;if(!t.dataset.paycfg)return;const p=t.dataset.paycfg.split("|"),c=payConfig();c.accounts=c.accounts||G.paycfg.accounts;const g=p[0],i=Number(p[1]),k=p[2];if(g==="transfer"||g==="mobile"){c.accounts[g][i][k]=t.value;const legacy=i===0?"mercantil":"bnc",suffix=k==="holder"?"titular":k==="doc"?"doc":k==="account"?"cuenta":k==="phone"?"phone":"";if(suffix)c[legacy+"_"+suffix]=t.value}else{c.accounts[g][k]=t.value;if(g==="binance"){if(k==="holder")c.binance_name=t.value;if(k==="user")c.binance_id=t.value;if(k==="currency")c.binance_currency=t.value}if(g==="zelle"){if(k==="holder")c.zelle_name=t.value;if(k==="email")c.zelle_email=t.value;if(k==="phone")c.zelle_phone=t.value}}G.paycfg=c;});
@@ -985,7 +986,24 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
   const bt=e.target.closest("[data-act]");if(!bt)return;const a=bt.dataset.act,id=bt.dataset.id;if(CRIT.has(a)){if(BUSY)return;BUSY=true}
   const r=rates(),tv=tvOf(r),iso=new Date().toISOString(),IV=inv();
   try{
-  if(a==="plan-select"){const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("plan",z[0]);url.searchParams.set("price",z[1]);const win=window.open(url.toString(),"_blank","popup=yes,width=560,height=850,resizable=yes,scrollbars=yes");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
+  if(a==="go-master"){cloudScreen="master";render()}
+  else if(a==="go-login"){cloudScreen="login";render()}
+  else if(a==="go-register"){
+    if(cloudScreen==="welcome"){
+      const terms=document.getElementById("welcome-terms")?.checked,privacy=document.getElementById("welcome-privacy")?.checked;
+      if(!terms||!privacy){alert("Debes aceptar la política de privacidad y los términos y condiciones.");return}
+      G.accepted={terms:true,privacy:true};cloudScreen="register";render();
+    }else{G.accepted={terms:false,privacy:false};cloudScreen="welcome";render()}
+  }
+  else if(a==="retry-cloud"){cloudError="";cloudState=await sbCall("state",{},false);render()}
+  else if(a==="master-approve"||a==="master-reject"){
+    const approve=a==="master-approve",reason=approve?"":(prompt("Indica el motivo del rechazo:")||"").trim();
+    if(!approve&&!reason)return;
+    if(!approve&&!confirm("¿Confirmas que deseas rechazar este pago?"))return;
+    await sbCall("review-payment",{request_id:id,approve,reason});
+    await cloudLoadContext();toast(approve?"Pago aprobado. Membresía activada por 60 días.":"Pago rechazado.",true);render();
+  }
+  else if(a==="plan-select"){const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("plan",z[0]);url.searchParams.set("price",z[1]);const win=window.open(url.toString(),"_blank","popup=yes,width=560,height=850,resizable=yes,scrollbars=yes");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
   else if(a==="pay-back"){if(new URLSearchParams(location.search).get("paymentWindow")==="1"){window.close()}else{tab="membresia";render()}}
   else if(a==="legal-doc"){openLegalDoc(id)}
    else if(a==="pay-method"){G.pay.method=id;G.pay.bank=id.startsWith("extra:")?"custom":"";render()}
@@ -1035,7 +1053,7 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
     for(const q of S.prod.filter(q=>q[k]===old))await put("prod",Object.assign({},q,{[k]:""}));render()}
   else if(a==="theme"){const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;try{sessionStorage.setItem("crm-theme",n)}catch(e){}drawTheme()}
   else if(a==="login"){await doLogin()}
-  else if(a==="logout"){SES=null;SESEXP=0;try{localStorage.removeItem("crm-ses")}catch(e){}render()}
+  else if(a==="logout"){cloudClearSession();cloudScreen="login";G.lg={u:"",p:"",err:"",rem:false};render()}
   else if(a==="up"){G.up={open:true,u:id,pw:"",pw2:""};drawModal()}
   else if(a==="up-x"){G.up.open=false;drawModal()}
   else if(a==="up-ok"){const g=G.up;if((g.pw||"").length<4){alert("La clave debe tener al menos 4 caracteres.");return}if(g.pw!==g.pw2){alert("Las dos claves no coinciden.");return}
@@ -1339,6 +1357,8 @@ const setUsers=l=>put("cfg",{id:"users",list:l});
 function cloudScreenHtml(){
  if(!cloudState)return '<div class="card"><h2>Preparando CRM</h2><p class="mu">Conectando con el servicio de pruebas…</p></div>';
  if(!cloudState.hasMaster)return cloudScreen==="master"?vMasterSetup():vWelcome();
+ if(cloudScreen==="master")return vMasterSetup();
+ if(cloudScreen==="welcome")return vWelcome();
  if(cloudScreen==="register")return vRegister();
  return vLogin();
 }
@@ -1500,6 +1520,29 @@ async function exportPdf(){
     tot=cart.reduce((s,i)=>s+i.q*i.pr,0),N=cart.reduce((s,i)=>s+i.q*(i.pn||i.pr),0),
     data={titulo:"Cotización",num:"—",fecha:new Date().toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"}),cli,items:cart.map(i=>({n:cap(i.n),q:i.q+" "+presTxt(i),bs:i.q*i.pr,usd:i.q*i.pr/tv,dc:i.dc||0})),total:tot,usd:tot/tv,tp:g.credit?"A CREDITO":"CONTADO",est:"PENDIENTE",tasa:tv,normal:N,neg:negDoc()};
   const cv=facturaCanvas(data);dlCanvas(cv,"cotizacion-"+new Date().toISOString().slice(0,10)+".jpg")}
+
+document.addEventListener("submit",async e=>{
+ if(e.target&&e.target.id==="register-form"){
+  e.preventDefault();const form=e.target,get=n=>(form.elements[n]?.value||"").trim();
+  try{const data=await sbCall("register",{full_name:get("full_name"),email:get("email"),phone:get("phone"),username:get("username"),password:form.elements.password.value,legal_name:get("legal_name"),trade_name:get("trade_name"),rif:get("rif"),address:get("address"),accept_terms:G.accepted?.terms===true,accept_privacy:G.accepted?.privacy===true},false);
+    cloudState=await sbCall("state",{},false);cloudScreen="login";G.lg={u:get("username"),p:"",err:data.message||"Cuenta creada. Confirma tu correo para iniciar sesión.",rem:false};alert(data.message||"Cuenta creada. Revisa tu correo para confirmar la cuenta.");render();
+  }catch(err){alert(err.message)}
+  return;
+ }
+ if(e.target&&e.target.id==="master-form"){
+  e.preventDefault();const form=e.target,get=n=>(form.elements[n]?.value||"").trim();
+  try{await sbCall("bootstrap-master",{bootstrap_token:get("bootstrap_token"),full_name:get("full_name"),email:get("email"),phone:get("phone"),username:get("username"),password:form.elements.password.value},false);
+    cloudState=await sbCall("state",{},false);cloudScreen="login";G.lg={u:get("username"),p:"",err:"Usuario maestro creado. Inicia sesión.",rem:false};alert("Usuario maestro creado. Ya puedes iniciar sesión.");render();
+  }catch(err){alert(err.message)}
+  return;
+ }
+ if(e.target&&e.target.id==="onboarding-payment-form"){
+  e.preventDefault();const form=e.target,method=form.elements.method.value,reference=(form.elements.reference.value||"").trim();
+  if(!method||!reference){alert("Selecciona el método e indica la referencia.");return}
+  try{await sbCall("submit-payment",{method,reference});await cloudLoadContext();toast("Pago registrado. Quedó pendiente de revisión.",true);render()}catch(err){alert(err.message)}
+  return;
+ }
+});
 
 document.addEventListener("submit",async e=>{if(e.target&&e.target.id==="support-form"){e.preventDefault();const form=e.target,subject=(form.elements.subject.value||"").trim(),email=(form.elements.email.value||"").trim(),context=(form.elements.context.value||"").trim(),cu=curUser();if(!subject||!email||!context){alert("Completa todos los campos.");return}const d=S.cfg.find(x=>x.id==="support_tickets")||{id:"support_tickets",list:[]};d.list=d.list||[];let max=0;d.list.forEach(x=>{const m=/^ST-(\d+)$/.exec(x.code||"");if(m)max=Math.max(max,Number(m[1]))});const code="ST-"+String(max+1).padStart(6,"0"),createdAt=new Date().toISOString();d.list.push({code,subject,email,context,createdAt,user:cu.u,userName:cu.n});await put("cfg",d);toast("Solicitud enviada: "+code,true);tab="soporte";render();return}if(e.target&&e.target.id==="pay-confirm-form"){e.preventDefault();const form=e.target,g=G.pay,c=payConfig(),extra=(c.extra||[]).find(x=>"extra:"+x.id===g.method),method=extra?extra.name:g.method==="bs"?"Transferencia bancaria":g.method==="pm"?"Pago móvil":g.bank==="zelle"?"Zelle":"Binance",dest=extra?"Método adicional":g.bank.toUpperCase(),isBs=g.method!=="usd"&&(!extra||extra.currency==="BS"),get=n=>form.elements[n]?.value?.trim?.()||"",isBinance=g.bank==="binance",paidAmount=isBinance?g.price:Number(get("paidAmount"));if(!isBinance&&(!paidAmount||paidAmount<=0)){alert("Indica un monto válido.");return}const d=S.cfg.find(x=>x.id==="membership_payments")||{id:"membership_payments",list:[]};d.list=d.list||[];const rec={date:new Date().toISOString(),paidDate:get("paidDate"),plan:g.plan,price:g.price,method,destination:dest,currency:isBs?"Bs":"USD",amount:paidAmount.toFixed(2)+" "+(isBs?"Bs":"USD"),status:"pending"};if(isBinance){rec.transactionId=get("transactionId");rec.reference=rec.transactionId;rec.customer=(curUser()||{}).n||"Cliente"}else if(g.bank==="zelle"){rec.sender=get("sender");rec.customer=rec.sender;rec.reference=get("reference")}else{rec.sourceBank=get("sourceBank");rec.sourcePhone=get("sourcePhone");rec.customer=get("customer");rec.reference=get("reference")}d.list.push(rec);await put("cfg",d);document.getElementById("pay-confirm-modal")?.remove();toast("Pago registrado para verificación",true);tab="membresia";G.pay={plan:"",price:0,method:"",bank:""};render();return}if(e.target&&e.target.id==="lgf"){e.preventDefault();doLogin()}});
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t.dataset&&t.dataset.g==="lg"){const b=document.querySelector('[data-act="login"]');if(b)b.click()}});
