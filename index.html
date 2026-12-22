@@ -576,6 +576,7 @@ let tab="resumen",db=null,cart=[];
 const S={prod:[],venta:[],mov:[],cli:[],cfg:[],compra:[],gasto:[],repo:[]};
 
 const SB_URL="https://frlzfaatusvvqqqdgokt.supabase.co";
+const SB_INSTALLATION_ID="crm-pruebas-test";
 const SB_KEY="sb_publishable_ntnFuUODHOACgDcAb4q_Qw_Nw_wQFES";
 const SB_GATEWAY=SB_URL+"/functions/v1/crm-gateway";
 let cloudMode=true,cloudState=null,cloudSession=null,cloudProfile=null,cloudContext=null,cloudRequests=[],cloudError="",cloudScreen="";
@@ -583,7 +584,7 @@ async function sbCall(action,payload={},authenticated=true){
   if(authenticated&&cloudSession&&cloudSession.expires_at&&Date.now()/1000>cloudSession.expires_at-90)await sbRefresh();
   const headers={"Content-Type":"application/json","apikey":SB_KEY};
   if(authenticated&&cloudSession?.access_token)headers.Authorization="Bearer "+cloudSession.access_token;
-  const res=await fetch(SB_GATEWAY,{method:"POST",headers,body:JSON.stringify(Object.assign({action},payload))});
+  const res=await fetch(SB_GATEWAY,{method:"POST",headers,body:JSON.stringify(Object.assign({action,installation_id:SB_INSTALLATION_ID},payload))});
   let data={};try{data=await res.json()}catch(e){}
   if(!res.ok)throw new Error(data.error||"No se pudo completar la solicitud.");
   return data;
@@ -1360,7 +1361,7 @@ function cloudScreenHtml(){
  if(!cloudState.hasMaster)return cloudScreen==="master"?vMasterSetup():vWelcome();
  if(cloudScreen==="master")return vMasterSetup();
  if(cloudScreen==="welcome")return vWelcome();
- if(cloudScreen==="register")return vRegister();
+ if(cloudScreen==="register"&&cloudState?.installationAvailable)return vRegister();
  return vLogin();
 }
 function vWelcome(){
@@ -1413,7 +1414,7 @@ function vSolicitudes(){
  (list.length?'<div class="t"><table><tr><th>Empresa</th><th>RIF</th><th>Contacto</th><th>Método</th><th>Referencia</th><th>Fecha</th><th>Monto</th><th></th></tr>'+list.map(x=>'<tr><td>'+esc(x.business?.legal_name||"")+'</td><td>'+esc(x.business?.rif||"")+'</td><td>'+esc(x.business?.phone||"")+'<br>'+esc(x.business?.email||"")+'</td><td>'+esc(x.payment_method||"")+'</td><td>'+esc(x.payment_reference||"")+'</td><td>'+fd(x.payment_submitted_at)+'</td><td>$'+Number(x.initial_amount||20).toFixed(2)+'</td><td><button class="b" data-act="master-approve" data-id="'+x.id+'">Aprobar</button> <button class="s d" data-act="master-reject" data-id="'+x.id+'">Rechazar</button></td></tr>').join("")+'</table></div>':'<p class="mu">No hay pagos pendientes de revisión.</p>')+'</div>';
 }
 
-function vLogin(){const g=G.lg;return '<div class="member-hero"><span class="legal-pill">Acceso seguro</span><h2>Gestión de tu negocio</h2><p class="mu">Inicia sesión con tu usuario y contraseña.</p></div><form id="lgf" class="card" autocomplete="on" style="max-width:420px;margin:20px auto"><h2>Iniciar sesión</h2>'+L("Usuario",I("lg","u",'name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Usuario"'))+'<div style="height:8px"></div>'+L("Clave",PW("lg","p",'name="password" autocomplete="current-password" placeholder="Clave"'))+(g.err?'<p style="color:var(--rd)">'+esc(g.err)+'</p>':'')+'<p><button class="b" type="submit">Entrar</button></p>'+(cloudState?.onboardingEnabled&&cloudState?.hasMaster?'<p class="mu">¿Tu empresa aún no tiene cuenta? <button type="button" class="s" data-act="go-register">Crear cuenta</button></p>':'')+'</form>'}
+function vLogin(){const g=G.lg;return '<div class="member-hero"><span class="legal-pill">Acceso seguro</span><h2>Gestión de tu negocio</h2><p class="mu">Inicia sesión con tu usuario y contraseña.</p></div><form id="lgf" class="card" autocomplete="on" style="max-width:420px;margin:20px auto"><h2>Iniciar sesión</h2>'+L("Usuario",I("lg","u",'name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Usuario"'))+'<div style="height:8px"></div>'+L("Clave",PW("lg","p",'name="password" autocomplete="current-password" placeholder="Clave"'))+(g.err?'<p style="color:var(--rd)">'+esc(g.err)+'</p>':'')+'<p><button class="b" type="submit">Entrar</button></p>'+(cloudState?.onboardingEnabled&&cloudState?.hasMaster&&cloudState?.installationAvailable?'<p class="mu">¿Tu empresa aún no tiene cuenta? <button type="button" class="s" data-act="go-register">Crear cuenta</button></p>':'')+'</form>'}
 async function doLogin(){
  const f=document.getElementById("lgf"),el=f&&f.elements,g=G.lg;
  const username=((el&&el.username?el.username.value:g.u)||"").trim().toLowerCase(),password=(el&&el.password?el.password.value:g.p)||"";
