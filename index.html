@@ -1428,7 +1428,7 @@ async function doLogin(){
  try{const data=await sbCall("login",{username,password},false);cloudSaveSession(data);await cloudLoadContext();
   if(cloudProfile.role!=="maestro"&&cloudContext.membership?.status==="active"&&new Date(cloudContext.membership.expires_at).getTime()>Date.now())await cloudPullRecords();
   G.lg={u:"",p:"",err:"",rem:false};cloudError="";tab=cloudProfile.role==="maestro"?"solicitudes":"resumen";render();
- }catch(e){G.lg.u=username;G.lg.err=e.message==="invalid_credentials"?"Usuario o contraseña incorrectos.":e.message;G.lg.p="";render()}
+ }catch(e){G.lg.u=username;G.lg.err=e.message==="invalid_credentials"?"Usuario o contraseña incorrectos.":e.message==="installation_mismatch"?"Esta cuenta pertenece a otra instalación. Abre el enlace de su empresa.":e.message;G.lg.p="";render()}
 }
 function usersCard(){const cu=curUser();if(!cu||!["admin","maestro"].includes(cu.role))return"";
  if(cloudMode){if(cu.role!=="admin")return"";const list=cloudContext?.team||[];return '<div class="card"><h2>Usuarios de esta empresa</h2><p class="mu">Cada usuario tiene acceso según su rol. Las contraseñas son gestionadas por Supabase y no se muestran en pantalla.</p><p><button class="s" data-act="un">+ Nuevo usuario</button></p>'+(list.length?'<div class="t"><table><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Correo</th><th>Estado</th><th></th></tr>'+list.map(x=>'<tr><td>'+esc(x.username)+'</td><td>'+esc(x.full_name)+'</td><td>'+esc(ROLES[x.role]||x.role)+'</td><td>'+esc(x.email)+'</td><td>'+(x.is_active?'<span class="tag">Activo</span>':'<span class="tag f">Inactivo</span>')+'</td><td><button class="s" data-act="ue" data-id="'+x.user_id+'">Editar</button></td></tr>').join("")+'</table></div>':'<p class="mu">No hay usuarios adicionales.</p>')+'</div>'}
@@ -1449,7 +1449,7 @@ function codMatch(c,q0){c=(c||"").toLowerCase();if(!c||!q0)return false;const q1
 const TDOC=[["V","V · Venezolano"],["E","E · Extranjero"],["J","J · Jurídico"],["G","G · Gobierno"],["P","P · Pasaporte"]];
 const docTxt=c=>c&&c.doc?(c.td||"V")+"-"+c.doc:"";
 const estVenta=s=>!s.cr?"PAGADO":bal(s)<=.005?"PAGADO":(s.total-bal(s))>.005?"ABONADO":"PENDIENTE",tpVenta=s=>s.cr?"A CREDITO":"CONTADO";
-const negDoc=()=>S.cfg.find(x=>x.id==="neg")||{n:"",rif:"",dir:"",tel:""};
+const negDoc=()=>{const b=cloudContext?.business||{},saved=S.cfg.find(x=>x.id==="neg")||{};return Object.assign({n:b.trade_name||b.legal_name||"",rif:b.rif||"",dir:b.address||"",tel:b.phone||""},saved)};
 function facData(s){const c=S.cli.find(x=>x.id===s.cid)||{},tvs=s.tv||1,N=s.items.reduce((a,i)=>a+i.q*(i.pn||i.pr),0);
   return{titulo:"Recibo de venta",num:s.cod||"—",fecha:fd(s.f),cli:{nom:s.cn||"Contado",doc:docTxt(c),tel:c.tel||"",dir:c.dir||""},items:s.items.map(i=>({n:cap(i.n),q:i.q+" "+presTxt(i),bs:i.q*i.pr,usd:i.q*i.pr/tvs,dc:i.dc||0})),total:s.total,usd:s.total/tvs,tp:tpVenta(s),est:estVenta(s),tasa:tvs,normal:N,neg:negDoc()}}
 function facturaCanvas(d){const W=800,sc=2,rows=d.items.length,H=392+rows*36+(d.normal-d.total>.005?28:0),cv=document.createElement("canvas");cv.width=W*sc;cv.height=H*sc;const x=cv.getContext("2d");x.scale(sc,sc);x.fillStyle="#fff";x.fillRect(0,0,W,H);
