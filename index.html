@@ -569,6 +569,7 @@ const bs=n=>(n||0).toLocaleString("es-VE",{maximumFractionDigits:2})+" Bs";
 const usd=n=>"$"+(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=i=>new Date(i).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const CRM_VERSION="V1.1.9";
 const TABS=[["resumen","Resumen"],["solicitudes","Solicitudes de pago"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["pagos","Pagos"],["soporte","Soporte técnico"],["admin","Admin"]];
 const PL={u:"Unidad",c:"Caja",b:"Brazo"};
 const SEED=[["consul","grande",20,1.43,1.4,120],["belmont","grande",20,2.64,1.4,200],["universal","grande",20,1.71,1.4,140],["lucky red","grande",20,2.81,1.4,220],["lucky nova","grande",20,3.04,1.4,250],["lucky cosmic","grande",20,3.04,1.4,250],["viceroy","grande",20,1.63,1.4,130],["belmont pequeño","pequeño",10,1.536,1.4,200],["pall mall","grande",20,0.83,1.5,80]];
@@ -657,7 +658,7 @@ function render(){
   if(paymentWindow){document.body.classList.add("payment-window");$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML='<div class="member-hero"><span class="legal-pill">Membresía</span><h2>Pago de membresía</h2><p class="mu">Completa el pago del plan seleccionado.</p></div>'+vPagos();drawModal();return}
   $("#nav").style.display="";$("#rt").style.display="";
   const AT=TABS.filter(t=>(t[0]!=="solicitudes"||cu.role==="maestro")&&(!PERM[cu.role]||PERM[cu.role].includes(t[0])));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
-  $("#rt").innerHTML='Usuario: <b>'+esc(cu.n)+'</b> · Empresa: <b>'+esc(cloudContext.business?.trade_name||cloudContext.business?.legal_name||"Usuario maestro")+'</b> <button class="s" data-act="logout">Cerrar sesión</button>';
+  $("#rt").innerHTML='Usuario: <b>'+esc(cu.n)+'</b> · Empresa: <b>'+esc(cloudContext.business?.trade_name||cloudContext.business?.legal_name||"Usuario maestro")+'</b> <span class="mu">· '+CRM_VERSION+'</span> <button class="s" data-act="logout">Cerrar sesión</button>';
   $("#nav").innerHTML=AT.map(t=>'<button class="'+(t[0]===tab?"on":"")+'" data-act="tab" data-id="'+t[0]+'">'+t[1]+'</button>').join("");
   $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,soporte:vSoporte,admin:vGit,solicitudes:vSolicitudes})[tab]();drawModal()
 }
