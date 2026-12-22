@@ -865,7 +865,7 @@ function ghForget(){
   const old=GH.token;GH.token="";if(!ghSave()){GH.token=old;return}
   G.g.token="";toast("Token eliminado de este navegador.",true);render()}
 
-function payConfig(){const x=S.cfg.find(z=>z.id==="payment_config");return Object.assign({},G.paycfg,x||{})}
+function payConfig(){const x=cloudMode&&cloudContext?.paymentDetails?cloudContext.paymentDetails:S.cfg.find(z=>z.id==="payment_config");return Object.assign({},G.paycfg,x||{})}
 function vPagos(){
  const g=G.pay,c=payConfig(),rate=num(rates().oficial),bs=g.price*rate;
  const methods=[["bs","Transferencia bancaria en bolívares"],["pm","Pago móvil"],["usd","Pago en dólares"],...(c.extra||[]).map(x=>["extra:"+x.id,x.name])];
@@ -940,7 +940,13 @@ function vLegal(){
  <div class="legal-note"><b>Importante:</b> la plataforma es una herramienta administrativa. Su uso no certifica por sí solo el cumplimiento de obligaciones fiscales, sanitarias, contables o sectoriales del negocio.</div>
  </div>`;
 }
-function membershipStatusHtml(){const x=S.cfg.find(z=>z.id==="membership_access")||{},end=x.expiresAt?new Date(x.expiresAt):null,now=new Date(),remaining=end&&!isNaN(end)?Math.max(0,Math.ceil((end-now)/864e5)):0,total=Math.max(1,num(x.totalDays)||remaining||1),pct=end?Math.max(0,Math.min(100,remaining/total*100)):0;return '<div class="card member-countdown"><h2>Vigencia de tu membresía</h2>'+ (end?'<p><b>'+remaining+'</b> días restantes · Vence el '+end.toLocaleDateString("es-VE")+'</p><div style="height:14px;border-radius:20px;background:var(--bd);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#18a66a,#39c7a0);border-radius:20px"></div></div><p class="mu">'+(remaining>0?"Tu acceso está dentro del período registrado.": "El período registrado ya venció.")+'</p>':'<p class="mu">Aún no hay una vigencia de membresía registrada para esta cuenta. Los pagos pendientes de verificación no activan el contador.</p>')+'</div>'}
+function membershipStatusHtml(){
+ const cloud=cloudMode?cloudContext?.membership:null,x=S.cfg.find(z=>z.id==="membership_access")||{};
+ const end=cloud?.expires_at?new Date(cloud.expires_at):x.expiresAt?new Date(x.expiresAt):null;
+ const start=cloud?.starts_at?new Date(cloud.starts_at):null,now=new Date();
+ const remaining=end&&!isNaN(end)?Math.max(0,Math.ceil((end-now)/864e5)):0,total=Math.max(1,num(cloud?.total_days)||num(x.totalDays)||remaining||1),pct=end?Math.max(0,Math.min(100,remaining/total*100)):0;
+ return '<div class="card member-countdown"><h2>Vigencia de tu membresía</h2>'+(end?'<p><b>'+remaining+'</b> días restantes · Vence el '+end.toLocaleDateString("es-VE")+(start?' · Inició el '+start.toLocaleDateString("es-VE"):'')+'</p><div style="height:14px;border-radius:20px;background:var(--bd);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#18a66a,#39c7a0);border-radius:20px"></div></div><p class="mu">'+(remaining>0?"Tu acceso está dentro del período registrado.":"El período registrado ya venció.")+'</p>':'<p class="mu">Aún no hay una vigencia de membresía registrada para esta cuenta. Los pagos pendientes de verificación no activan el contador.</p>')+'</div>';
+}
 function vMembresia(){
  return membershipStatusHtml()+`<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago inicial de $20, e incluye los primeros 2 meses de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>
  <div class="card"><h2>Planes de renovación</h2><div class="plans-grid">
