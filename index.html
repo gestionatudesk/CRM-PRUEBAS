@@ -569,11 +569,50 @@ const bs=n=>(n||0).toLocaleString("es-VE",{maximumFractionDigits:2})+" Bs";
 const usd=n=>"$"+(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=i=>new Date(i).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const TABS=[["resumen","Resumen"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["pagos","Pagos"],["soporte","Soporte técnico"],["admin","Admin"]];
+const TABS=[["resumen","Resumen"],["solicitudes","Solicitudes de pago"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["pagos","Pagos"],["soporte","Soporte técnico"],["admin","Admin"]];
 const PL={u:"Unidad",c:"Caja",b:"Brazo"};
 const SEED=[["consul","grande",20,1.43,1.4,120],["belmont","grande",20,2.64,1.4,200],["universal","grande",20,1.71,1.4,140],["lucky red","grande",20,2.81,1.4,220],["lucky nova","grande",20,3.04,1.4,250],["lucky cosmic","grande",20,3.04,1.4,250],["viceroy","grande",20,1.63,1.4,130],["belmont pequeño","pequeño",10,1.536,1.4,200],["pall mall","grande",20,0.83,1.5,80]];
 let tab="resumen",db=null,cart=[];
 const S={prod:[],venta:[],mov:[],cli:[],cfg:[],compra:[],gasto:[],repo:[]};
+
+const SB_URL="https://frlzfaatusvvqqqdgokt.supabase.co";
+const SB_KEY="sb_publishable_ntnFuUODHOACgDcAb4q_Qw_Nw_wQFES";
+const SB_GATEWAY=SB_URL+"/functions/v1/crm-gateway";
+let cloudMode=true,cloudState=null,cloudSession=null,cloudProfile=null,cloudContext=null,cloudRequests=[],cloudError="",cloudScreen="";
+async function sbCall(action,payload={},authenticated=true){
+  if(authenticated&&cloudSession&&cloudSession.expires_at&&Date.now()/1000>cloudSession.expires_at-90)await sbRefresh();
+  const headers={"Content-Type":"application/json","apikey":SB_KEY};
+  if(authenticated&&cloudSession?.access_token)headers.Authorization="Bearer "+cloudSession.access_token;
+  const res=await fetch(SB_GATEWAY,{method:"POST",headers,body:JSON.stringify(Object.assign({action},payload))});
+  let data={};try{data=await res.json()}catch(e){}
+  if(!res.ok)throw new Error(data.error||"No se pudo completar la solicitud.");
+  return data;
+}
+async function sbRefresh(){
+  if(!cloudSession?.refresh_token)throw new Error("La sesión venció. Inicia sesión nuevamente.");
+  const res=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify({refresh_token:cloudSession.refresh_token})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.access_token){cloudSession=null;cloudProfile=null;try{localStorage.removeItem("crm-sb-session")}catch(e){}throw new Error("La sesión venció. Inicia sesión nuevamente.");}
+  cloudSession={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)};
+  try{localStorage.setItem("crm-sb-session",JSON.stringify(cloudSession))}catch(e){}
+}
+async function cloudLoadContext(){
+  const data=await sbCall("get-context");cloudContext=data;cloudProfile=data.profile;
+  if(cloudProfile.role==="maestro"){const q=await sbCall("master-pending");cloudRequests=q.requests||[]}
+  return data;
+}
+async function cloudPullRecords(){
+  const data=await sbCall("records-get");
+  Object.keys(S).forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
+  (data.records||[]).filter(x=>!x.is_deleted).forEach(x=>{if(S[x.collection])S[x.collection].push(Object.assign({},x.payload,{id:x.record_id,u:x.updated_at||Date.now()}))});
+  limpiarBorrados();return data.records?.length||0;
+}
+function cloudSaveSession(data){
+  cloudSession={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(data.expires_in||3600)};
+  try{localStorage.setItem("crm-sb-session",JSON.stringify(cloudSession))}catch(e){}
+}
+function cloudClearSession(){cloudSession=null;cloudProfile=null;cloudContext=null;cloudRequests=[];SES=null;SESEXP=0;try{localStorage.removeItem("crm-sb-session");localStorage.removeItem("crm-ses")}catch(e){}}
+
 const G={s:{pid:"",pres:"u",qty:"1",cust:"",credit:false,newc:"",pt:"",newtd:"V",newdoc:"",newtel:"",newdir:""},c:{pid:"",pres:"c",qty:"1",mon:"USD",costo:"",tasa:"",prov:"Bigott",fac:"",items:[],newn:"",newsz:"grande",newupc:"20",newcpb:"10",newmg:"1.4",newpm:"",newiva:false,tipoPres:"Unidad",lin:"TABACOS Y SUCEDANEOS",sub:"CIGARRILLOS",mar:"",tip:"CIGARROS",lin_n:"",sub_n:"",mar_n:"",tip_n:"",cond:"contado",dias:""},a:{pid:"",pres:"u",qty:"",mot:"Conteo inicial"},e:{},r:null,p:{},t:{c:"",m:"",f:"",src:"",mov:"uso"},pg:{pm:"",efb:"",efd:"",dol:""},pge:{open:false,id:""},cv:{open:false,k:""},dd:{open:false,cid:""},mv:{open:false,pid:""},xm:{open:false},xo:{tipo:"inv",filt:"si"},ac:{},m:{open:false,step:"form",cid:"",tipo:"pm",monto:""},pay:{plan:"",price:0,method:"",bank:""},paycfg:{bcv:"",mercantil_titular:"",mercantil_banco:"Mercantil",mercantil_cuenta:"",mercantil_doc:"",mercantil_phone:"",bnc_titular:"",bnc_cuenta:"",bnc_doc:"",bnc_phone:"",zelle_name:"",zelle_email:"",binance_name:"",binance_id:"",binance_network:""},h:{q:"",e:""},pch:{k:"mes",mes:""},pte:{k:"todo",mes:""},d:{open:false,sid:""},cq:{q:"",d:""},cl:{q:""},cc:{open:false,id:"",salesLimit:5,payLimit:5},pv:{open:false,rid:""},pq:{q:"",d:"",lin:"",sub:"",mar:"",tip:""},ce:{open:false,id:"",n:"",td:"V",doc:"",tel:"",dir:"",on:"1"},ng:null,cp:{open:false,k:""},rv:{d:"",h:""},rc:{d:"",h:""},ru:{d:"",h:""},rr:{d:"",h:""},rp:{d:"",h:""},rt:{d:"",h:""},cm:{open:false},an:{open:false,sid:"",mot:""},ca:{open:false,k:"",mot:""},un:{open:false,u:"",pw:"",role:"ventas"},ue:{open:false,u:"",n:"",role:"ventas",on:"1",pw:""},lg:{u:"",p:"",err:""},up:{open:false,u:"",pw:"",pw2:""}};
 
 function rates(){return S.cfg.find(x=>x.id==="rates")||{oficial:896.12,binance:1011.61,fecha:"2026-11-06",hist:[],def:true}}
@@ -596,40 +635,31 @@ function inv(){const m={};S.prod.forEach(p=>m[p.id]={u:0,ct:0});
     if(x.q>0&&(x.t==="c"||x.m==="Conteo inicial")){const pp=S.prod.find(z=>z.id===x.pid),fallback=pp?x.q/Math.max(1,num(pp.upc))*num(pp.cu)*num(rates().oficial):0,cargado=num(x.cb);o.u+=x.q;o.ct+=cargado>0?cargado:fallback}else{const av=o.u>0?o.ct/o.u:0;o.u+=x.q;o.ct+=x.q*av}});
   for(const k in m){if(m[k].u<=0)m[k].ct=0;else m[k].ct=Math.max(0,m[k].ct);m[k].avg=m[k].u>0?m[k].ct/m[k].u:0}return m}
 
-function lsSave(){try{localStorage.setItem("crm-cig2",JSON.stringify(S))}catch(e){}}
+function lsSave(){if(cloudMode&&cloudSession)return;try{localStorage.setItem("crm-cig2",JSON.stringify(S))}catch(e){}}
 async function put(c,o){const id=o.id||uid();const d=Object.assign({},o);if(c==="cli"&&!d.cod)d.cod=nextCliCod();delete d.id;
-  if(db)await db.collection(c).doc(id).set(d);
-  else{const i=S[c].findIndex(x=>x.id===id),n=Object.assign({id},d,{u:Date.now()});if(i<0)S[c].push(n);else S[c][i]=n;lsSave();render()}
-  return id}
-async function del(c,id){if(db)await db.collection(c).doc(id).delete();else{S.tomb=(S.tomb||[]).concat([id]);S[c]=S[c].filter(x=>x.id!==id);lsSave();render()}}
+  if(cloudMode&&cloudSession){const payload=Object.assign({},d);delete payload.u;await sbCall("records-save",{records:[{collection:c,record_id:id,payload,updated_at:Date.now(),is_deleted:false}]});const i=S[c].findIndex(x=>x.id===id),n=Object.assign({id},d,{u:Date.now()});if(i<0)S[c].push(n);else S[c][i]=n;render();return id}
+  if(db)await db.collection(c).doc(id).set(d);else{const i=S[c].findIndex(x=>x.id===id),n=Object.assign({id},d,{u:Date.now()});if(i<0)S[c].push(n);else S[c]=Object.assign(S[c],{}),S[c][i]=n;lsSave();render()}return id}
+async function del(c,id){if(cloudMode&&cloudSession){await sbCall("records-save",{records:[{collection:c,record_id:id,payload:{},updated_at:Date.now(),is_deleted:true}]});S[c]=S[c].filter(x=>x.id!==id);render();return}if(db)await db.collection(c).doc(id).delete();else{S.tomb=(S.tomb||[]).concat([id]);S[c]=S[c].filter(x=>x.id!==id);lsSave();render()}}
 const ARCH={"datos/ventas.json":["venta","cli","gasto","repo"],"datos/inventario.json":["prod","mov","compra"],"datos/config.json":["cfg"]};
 const SYNC_KEYS=["venta","cli","prod","mov","compra","cfg","gasto","repo"];
 function mrg(base,over){const m=new Map();(base||[]).forEach(x=>m.set(x.id,x));(over||[]).forEach(x=>{const o=m.get(x.id);if(!o||(x.u||0)>=(o.u||0))m.set(x.id,x)});return[...m.values()]}
 function limpiarBorrados(){S.tomb=S.tomb||[];const t=new Set(S.tomb);SYNC_KEYS.forEach(k=>{S[k]=(S[k]||[]).filter(x=>!t.has(x.id))});asignarCodigos();migrarClas();const nd=dedupe();if(nd)toast("Se unieron "+nd+" registros duplicados",true)}
 function ub64(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)))}
 async function pullRemote(){for(const f in ARCH){try{const r=await fetch(f+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)continue;const j=await r.json();if(j.pub&&(!S.pub||j.pub>S.pub))S.pub=j.pub;S.tomb=[...new Set([...(S.tomb||[]),...(j.tomb||[])])];S.alias=Object.assign({},S.alias,j.alias||{});ARCH[f].forEach(k=>{if(Array.isArray(j[k]))S[k]=mrg(S[k],j[k])})}catch(e){}}limpiarBorrados()}
-async function init(){
-  try{if(typeof claude!=="undefined")db=await claude.use("db")}catch(e){db=null}
-  if(db){Object.keys(S).forEach(c=>db.collection(c).onSnapshot(sn=>{S[c]=sn.docs.map(d=>Object.assign({id:d.id},d.data()));render()},()=>{}))}
-  else{try{const j=JSON.parse(localStorage.getItem("crm-cig2")||"null");if(j)Object.assign(S,j)}catch(e){}$("#st").textContent="Los datos se guardan solo en este navegador."}
-  SES=sesLoad();try{if(localStorage.getItem("crm-rem")==="1"){G.lg.rem=true;G.lg.u=localStorage.getItem("crm-user")||""}}catch(e){}
-  const paymentParams=new URLSearchParams(location.search);if(paymentParams.get("paymentWindow")==="1"){G.pay={plan:paymentParams.get("plan")||"",price:num(paymentParams.get("price")),method:"",bank:""}}
-  applyTheme();
-  if(!db){await pullRemote();lsSave()}
-  try{const rr=rates(),today=new Date().toISOString().slice(0,10);if(rr.fecha!==today){const fresh=await fetchTasas();await put("cfg",{id:"rates",oficial:fresh.o,binance:fresh.b,fecha:today,hist:[{f:today,oficial:fresh.o,binance:fresh.b}].concat(rr.hist||[]).slice(0,60)})}}catch(e){}
-  render()}
+async function init(){applyTheme();try{cloudState=await sbCall("state",{},false);try{const saved=JSON.parse(localStorage.getItem("crm-sb-session")||"null");if(saved?.access_token&&saved?.refresh_token){cloudSession=saved;if(cloudSession.expires_at&&Date.now()/1000>cloudSession.expires_at-90)await sbRefresh();await cloudLoadContext();if(cloudProfile.role!=="maestro"&&cloudContext.membership?.status==="active"&&new Date(cloudContext.membership.expires_at).getTime()>Date.now())await cloudPullRecords()}}catch(e){cloudClearSession();cloudError=e.message}}catch(e){cloudError="No se pudo conectar con Supabase: "+e.message}render()}
 
 function render(){
-  migrarClas();asignarCodigosClientes();const cu=curUser();
-  if(!cu){$("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("#v").innerHTML=vLogin();drawModal();return}
+  if(!cloudProfile){$("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML=cloudError?'<div class="card"><h2>No se pudo conectar</h2><p>'+esc(cloudError)+'</p><button class="b" data-act="retry-cloud">Reintentar</button></div>':cloudScreenHtml();drawModal();return}
+  const cu=curUser();
+  if(cu.role!=="maestro"&&(!cloudContext.membership||cloudContext.membership.status!=="active"||!cloudContext.membership.expires_at||new Date(cloudContext.membership.expires_at).getTime()<=Date.now())){$("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML=vOnboarding();drawModal();return}
   const paymentWindow=new URLSearchParams(location.search).get("paymentWindow")==="1";
   if(paymentWindow){document.body.classList.add("payment-window");$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML='<div class="member-hero"><span class="legal-pill">Membresía</span><h2>Pago de membresía</h2><p class="mu">Completa el pago del plan seleccionado.</p></div>'+vPagos();drawModal();return}
   $("#nav").style.display="";$("#rt").style.display="";
-  const AT=TABS.filter(t=>!PERM[cu.role]||PERM[cu.role].includes(t[0]));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
-  const r=rates(),tv=tvOf(r);
-  $("#rt").innerHTML=`Oficial <b>${num(r.oficial).toFixed(2)}</b> · Binance <b>${num(r.binance).toFixed(2)}</b> · Tasa de venta <b>${tv.toFixed(2)}</b> Bs/$ ${r.def?"(sin guardar, ve a Tasas)":"(" +esc(r.fecha)+")"} · Última publicación: <b>${S.pub?fd(S.pub):"ninguna aún"}</b> · Usuario: <b>${esc(cu.n)}</b> <button class="s" data-act="logout">Cerrar sesión</button>`;
-  $("#nav").innerHTML=AT.map(t=>`<button class="${t[0]===tab?"on":""}" data-act="tab" data-id="${t[0]}">${t[1]}</button>`).join("");
-  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,soporte:vSoporte,admin:vGit})[tab]();drawModal()}
+  const AT=TABS.filter(t=>(t[0]!=="solicitudes"||cu.role==="maestro")&&(!PERM[cu.role]||PERM[cu.role].includes(t[0])));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
+  $("#rt").innerHTML='Usuario: <b>'+esc(cu.n)+'</b> · Empresa: <b>'+esc(cloudContext.business?.trade_name||cloudContext.business?.legal_name||"Usuario maestro")+'</b> <button class="s" data-act="logout">Cerrar sesión</button>';
+  $("#nav").innerHTML=AT.map(t=>'<button class="'+(t[0]===tab?"on":"")+'" data-act="tab" data-id="'+t[0]+'">'+t[1]+'</button>').join("");
+  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,soporte:vSoporte,admin:vGit,solicitudes:vSolicitudes})[tab]();drawModal()
+}
 
 const I=(g,k,x)=>`<input data-g="${g}" data-f="${k}" value="${esc(G[g][k]==null?"":G[g][k])}" ${x||""}>`;
 const SE=(g,k,o)=>`<select data-g="${g}" data-f="${k}">${o.map(x=>`<option value="${esc(x[0])}" ${String(G[g][k])===String(x[0])?"selected":""}>${esc(x[1])}</option>`).join("")}</select>`;
