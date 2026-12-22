@@ -1578,6 +1578,8 @@ document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t.d
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawTheme)}catch(e){}
 window.addEventListener("popstate",()=>{if(G.d&&G.d.open){G.d.open=false;drawModal()}else if(G.pv&&G.pv.open){G.pv.open=false;drawModal()}else if(G.cc&&G.cc.open){G.cc.open=false;drawModal()}});
 const toastEl=$("#toast");let toastStart=null;toastEl.addEventListener("touchstart",e=>{const t=e.touches&&e.touches[0];if(t)toastStart={x:t.clientX,y:t.clientY}},{passive:true});toastEl.addEventListener("touchend",e=>{if(!toastStart)return;const t=e.changedTouches&&e.changedTouches[0];if(t&&Math.hypot(t.clientX-toastStart.x,t.clientY-toastStart.y)>55){toastEl.hidden=true;clearTimeout(tT)}toastStart=null},{passive:true});toastEl.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")toastStart={x:e.clientX,y:e.clientY}});toastEl.addEventListener("pointerup",e=>{if(e.pointerType==="touch"&&toastStart&&Math.hypot(e.clientX-toastStart.x,e.clientY-toastStart.y)>55){toastEl.hidden=true;clearTimeout(tT)}toastStart=null});
+window.addEventListener("focus",()=>{if(tab==="soporte"&&cloudSession)loadSupportTickets()});
+setInterval(()=>{if(tab==="soporte"&&cloudSession)loadSupportTickets()},30000);
 init();
 </script>
 </body>
