@@ -1,6 +1,6 @@
 {
-  "exportado": "2026-12-18T16:29:02.710Z",
-  "pub": "2026-12-18T16:29:02.710Z",
+  "exportado": "2026-12-22T19:38:20.783Z",
+  "pub": "2026-12-22T19:38:20.783Z",
   "tomb": [
     "mwb9kip71c64",
     "mwcqs857mhlp",
@@ -63,7 +63,22 @@
     "mwione6d3x73",
     "mxip48zfcce9",
     "mxj6mxmv1a8s",
-    "mxshcke2foyw"
+    "mxshcke2foyw",
+    "mxt7bsdrbb8l",
+    "mxt7bscn4zf1",
+    "mxt7k38zwr6f",
+    "mxyrzt98v5o6",
+    "mxyrzt9qg2ed",
+    "mxyrzt87mduv",
+    "mxyrzt9kgz52",
+    "mxywfhvry34i",
+    "mxywfhw72dtx",
+    "mxywfhuw7u72",
+    "mxywfhw2aqph",
+    "mxywt08pfu27",
+    "mxywt094mnos",
+    "mxywt07wnc5e",
+    "mxywt08zf3t9"
   ],
   "alias": {
     "mway0iee4nbs": "mwapl6pmws6z",
@@ -82,13 +97,13 @@
     {
       "id": "rates",
       "oficial": 948.46,
-      "binance": 1077.09,
+      "binance": 1075.05,
       "fecha": "2026-12-22",
       "hist": [
         {
           "f": "2026-12-22",
           "oficial": 948.46,
-          "binance": 1077.09
+          "binance": 1075.05
         },
         {
           "f": "2026-12-21",
@@ -351,7 +366,7 @@
           "binance": 1077.97
         }
       ],
-      "u": 1797938909877
+      "u": 1797948352345
     },
     {
       "id": "clas",
@@ -408,9 +423,81 @@
           "h": "98d7e898f0d589028186f6b615fa08267353aedf0ca75b048c0af205d9e87b25",
           "pw": "pruebas",
           "on": true
+        },
+        {
+          "u": "maestro",
+          "n": "Maestro",
+          "role": "maestro",
+          "h": "9e1eeb14339e9cd26215e7cff47ea327aaa8d76224f146b2379e214cb3a8ea0e",
+          "pw": "maestro123",
+          "on": true
         }
       ],
-      "u": 1797515984569
+      "u": 1797861228548
+    },
+    {
+      "id": "payment_config",
+      "bcv": "",
+      "mercantil_titular": "CARLOS EDUARDO PATRIARCA BOTINO",
+      "mercantil_banco": "Mercantil",
+      "mercantil_cuenta": "01050661101661191967",
+      "mercantil_doc": "V24440401",
+      "mercantil_phone": "04268210951",
+      "bnc_titular": "CARLOS EDUARDO PATRIARCA BOTINO",
+      "bnc_cuenta": "01910055311155032977",
+      "bnc_doc": "V24440401",
+      "bnc_phone": "04268210951",
+      "zelle_name": "",
+      "zelle_email": "",
+      "binance_name": "",
+      "binance_id": "35198897",
+      "binance_network": "",
+      "accounts": {
+        "transfer": [
+          {
+            "name": "Mercantil",
+            "holder": "CARLOS EDUARDO PATRIARCA BOTINO",
+            "doc": "V24440401",
+            "account": "01050661101661191967",
+            "phone": ""
+          },
+          {
+            "name": "Banco Nacional de Crédito (BNC)",
+            "holder": "CARLOS EDUARDO PATRIARCA BOTINO",
+            "doc": "V24440401",
+            "account": "01910055311155032977",
+            "phone": ""
+          }
+        ],
+        "mobile": [
+          {
+            "name": "Mercantil",
+            "holder": "CARLOS EDUARDO PATRIARCA BOTINO",
+            "doc": "V24440401",
+            "account": "",
+            "phone": "04268210951"
+          },
+          {
+            "name": "Banco Nacional de Crédito (BNC)",
+            "holder": "CARLOS EDUARDO PATRIARCA BOTINO",
+            "doc": "V24440401",
+            "account": "",
+            "phone": "04268210951"
+          }
+        ],
+        "binance": {
+          "holder": "CARLOS EDUARDO PATRIARCA BOTINO",
+          "user": "35198897",
+          "currency": "USDT"
+        },
+        "zelle": {
+          "holder": "",
+          "email": "",
+          "phone": ""
+        },
+        "extra": []
+      },
+      "u": 1797717129868
     }
   ]
 }
