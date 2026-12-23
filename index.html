@@ -1408,27 +1408,23 @@ function vRegister(){
  '<div class="btns"><button class="b" type="submit">Crear cuenta y continuar</button><button class="s" type="button" data-act="go-login">Ya tengo cuenta</button></div></form></div>';
 }
 function vOnboarding(){
- const o=cloudContext?.onboarding||{};
- const d=cloudContext?.paymentDetails||{};
- const accounts=d.accounts||{};
+ const o=cloudContext?.onboarding||{},d=cloudContext?.paymentDetails||{},accounts=d.accounts||{};
  const initial=(cloudContext?.packages||[]).find(p=>p.is_initial);
  const initialAmount=Number(o.initial_amount??(initial?initial.price:20));
  const durationDays=Number(cloudContext?.membership?.total_days??(initial?initial.duration_days:60));
- if(o.status==="pending_review"){
-  return \`<div class="member-hero"><span class="legal-pill">Solicitud recibida</span><h2>Pago pendiente de validación</h2><p class="mu">Tu comprobante fue registrado. El usuario maestro debe verificarlo. Los \${durationDays} días de membresía comenzarán cuando se apruebe.</p></div>
-  <div class="card"><h2>Estado de tu solicitud</h2><p>Empresa: <b>\${esc(cloudContext.business?.legal_name||"")}</b></p><p>Referencia: <b>\${esc(o.payment_reference||"—")}</b></p><p>Método: <b>\${esc(o.payment_method||"—")}</b></p><p class="tag f">En revisión</p><button class="s" data-act="logout">Cerrar sesión</button></div>\`;
- }
- const transfer=(accounts.transfer||[]).map(x=>\`<div class="card"><b>Transferencia · \${esc(x.name||"Banco")}</b><p>Beneficiario: \${esc(x.holder||"—")}</p><p>Identificación: \${esc(x.doc||"—")}</p><p>Cuenta: \${esc(x.account||"—")}</p></div>\`).join("");
- const mobile=(accounts.mobile||[]).map(x=>\`<div class="card"><b>Pago móvil · \${esc(x.name||"Banco")}</b><p>Beneficiario: \${esc(x.holder||"—")}</p><p>Identificación: \${esc(x.doc||"—")}</p><p>Teléfono: \${esc(x.phone||"—")}</p></div>\`).join("");
+ if(o.status==="pending_review")return `<div class="member-hero"><span class="legal-pill">Solicitud recibida</span><h2>Pago pendiente de validación</h2><p class="mu">Tu comprobante fue registrado. El usuario maestro debe verificarlo. Los ${durationDays} días de membresía comenzarán cuando se apruebe.</p></div>
+ <div class="card"><h2>Estado de tu solicitud</h2><p>Empresa: <b>${esc(cloudContext.business?.legal_name||"")}</b></p><p>Referencia: <b>${esc(o.payment_reference||"—")}</b></p><p>Método: <b>${esc(o.payment_method||"—")}</b></p><p class="tag f">En revisión</p><button class="s" data-act="logout">Cerrar sesión</button></div>`;
+ const transfer=(accounts.transfer||[]).map(x=>`<div class="card"><b>Transferencia · ${esc(x.name||"Banco")}</b><p>Beneficiario: ${esc(x.holder||"—")}</p><p>Identificación: ${esc(x.doc||"—")}</p><p>Cuenta: ${esc(x.account||"—")}</p></div>`).join("");
+ const mobile=(accounts.mobile||[]).map(x=>`<div class="card"><b>Pago móvil · ${esc(x.name||"Banco")}</b><p>Beneficiario: ${esc(x.holder||"—")}</p><p>Identificación: ${esc(x.doc||"—")}</p><p>Teléfono: ${esc(x.phone||"—")}</p></div>`).join("");
  const bin=accounts.binance||{},zel=accounts.zelle||{};
- return \`<div class="member-hero"><span class="legal-pill">Activación de cuenta</span><h2>Tu empresa está registrada</h2><p class="mu">Para habilitar el CRM debes completar el pago inicial de $\${initialAmount.toFixed(2)}. La membresía de \${durationDays} días comienza cuando el usuario maestro apruebe el pago.</p></div>
- <div class="card"><h2>Datos de tu empresa</h2><p><b>\${esc(cloudContext.business?.legal_name||"")}</b></p><p>RIF: \${esc(cloudContext.business?.rif||"—")}</p><p>Correo: \${esc(cloudContext.business?.email||"—")}</p><p>Estado: <span class="tag f">\${o.status==="rejected"?"Pago rechazado":"Pendiente de pago"}</span></p>\${o.status==="rejected"?\`<p style="color:var(--rd)">Motivo: \${esc(o.rejection_reason||"No especificado")}</p>\`:""}</div>
- <div class="card"><h2>Métodos de pago · $\${initialAmount.toFixed(2)} USD</h2><p class="mu">Selecciona uno de los métodos y realiza el pago. Si pagas en bolívares, utiliza la tasa oficial vigente.</p>\${transfer}\${mobile}
- <div class="card"><b>Binance</b><p>Beneficiario: \${esc(bin.holder||"—")}</p><p>Usuario: \${esc(bin.user||"—")}</p><p>Moneda: \${esc(bin.currency||"USDT")}</p></div>
- <div class="card"><b>Zelle</b><p>Beneficiario: \${esc(zel.holder||"—")}</p><p>Correo: \${esc(zel.email||"—")}</p></div>
- <form id="onboarding-payment-form">\${L("Método utilizado",'<select name="method" required><option value="">Selecciona…</option><option value="transfer">Transferencia bancaria</option><option value="mobile">Pago móvil</option><option value="binance">Binance</option><option value="zelle">Zelle</option></select>')}
- \${L("Número de referencia o identificación de la operación",'<input name="reference" required maxlength="120" placeholder="Referencia del pago">')}
- <div class="btns"><button class="b" type="submit">Ya registré el pago</button><button class="s" type="button" data-act="logout">Cerrar sesión</button></div></form></div>\`;
+ return `<div class="member-hero"><span class="legal-pill">Activación de cuenta</span><h2>Tu empresa está registrada</h2><p class="mu">Para habilitar el CRM debes completar el pago inicial de $${initialAmount.toFixed(2)}. La membresía de ${durationDays} días comienza cuando el usuario maestro apruebe el pago.</p></div>
+ <div class="card"><h2>Datos de tu empresa</h2><p><b>${esc(cloudContext.business?.legal_name||"")}</b></p><p>RIF: ${esc(cloudContext.business?.rif||"—")}</p><p>Correo: ${esc(cloudContext.business?.email||"—")}</p><p>Estado: <span class="tag f">${o.status==="rejected"?"Pago rechazado":"Pendiente de pago"}</span></p>${o.status==="rejected"?`<p style="color:var(--rd)">Motivo: ${esc(o.rejection_reason||"No especificado")}</p>`:""}</div>
+ <div class="card"><h2>Métodos de pago · $${initialAmount.toFixed(2)} USD</h2><p class="mu">Selecciona uno de los métodos y realiza el pago. Si pagas en bolívares, utiliza la tasa oficial vigente.</p>${transfer}${mobile}
+ <div class="card"><b>Binance</b><p>Beneficiario: ${esc(bin.holder||"—")}</p><p>Usuario: ${esc(bin.user||"—")}</p><p>Moneda: ${esc(bin.currency||"USDT")}</p></div>
+ <div class="card"><b>Zelle</b><p>Beneficiario: ${esc(zel.holder||"—")}</p><p>Correo: ${esc(zel.email||"—")}</p></div>
+ <form id="onboarding-payment-form">${L("Método utilizado",'<select name="method" required><option value="">Selecciona…</option><option value="transfer">Transferencia bancaria</option><option value="mobile">Pago móvil</option><option value="binance">Binance</option><option value="zelle">Zelle</option></select>')}
+ ${L("Número de referencia o identificación de la operación",'<input name="reference" required maxlength="120" placeholder="Referencia del pago">')}
+ <div class="btns"><button class="b" type="submit">Ya registré el pago</button><button class="s" type="button" data-act="logout">Cerrar sesión</button></div></form></div>`;
 }
 function vSolicitudes(){
  const list=cloudRequests||[];
