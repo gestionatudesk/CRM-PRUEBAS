@@ -658,10 +658,10 @@ function render(){
   const paymentWindow=new URLSearchParams(location.search).get("paymentWindow")==="1";
   if(paymentWindow){const qs=new URLSearchParams(location.search);G.pay.plan=qs.get("plan")||"";G.pay.price=Number(qs.get("price")||0);document.body.classList.add("payment-window");$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML='<div class="member-hero"><span class="legal-pill">Membresía</span><h2>Pago de membresía</h2><p class="mu">Completa el pago del plan seleccionado.</p></div>'+vPagos();drawModal();return}
   $("#nav").style.display="";$("#rt").style.display="";
-  const AT=TABS.filter(t=>(t[0]!=="solicitudes"||cu.role==="maestro")&&(!PERM[cu.role]||PERM[cu.role].includes(t[0])));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
+  const AT=TABS.filter(t=>(t[0]!=="solicitudes"||cu.role==="maestro")&&(t[0]!=="pagos"||cu.role==="maestro")&&(!PERM[cu.role]||PERM[cu.role].includes(t[0])));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
   $("#rt").innerHTML='Usuario: <b>'+esc(cu.n)+'</b> · Empresa: <b>'+esc(cloudContext.business?.trade_name||cloudContext.business?.legal_name||"Usuario maestro")+'</b> <span class="mu">· '+CRM_VERSION+'</span> <button class="s" data-act="logout">Cerrar sesión</button>';
   $("#nav").innerHTML=AT.map(t=>'<button class="'+(t[0]===tab?"on":"")+'" data-act="tab" data-id="'+t[0]+'">'+t[1]+'</button>').join("");
-  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,soporte:vSoporte,admin:vGit,solicitudes:vSolicitudes})[tab]();drawModal()
+  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,soporte:vSoporte,admin:vGit,solicitudes:vSolicitudes})[tab]();drawModal();drawSupportTicketModal()
 }
 
 const I=(g,k,x)=>`<input data-g="${g}" data-f="${k}" value="${esc(G[g][k]==null?"":G[g][k])}" ${x||""}>`;
@@ -969,16 +969,26 @@ function vMembresia(){
 }
 function supportStatusLabel(status){return status==="closed"?"Ticket cerrado":status==="attended"?"Atendido":"Recibido";}
 function vSoporte(){
- const cu=curUser(),tickets=supportTicketsCache||[],selected=tickets.find(t=>t.id===supportSelectedId);
+ const cu=curUser(),tickets=supportTicketsCache||[];
  const statusTag=t=>'<span class="tag">'+esc(supportStatusLabel(t.status))+'</span>';
  const rows=tickets.length?'<div class="t"><table><tr><th>N° de ticket</th><th>Fecha</th><th>Asunto</th><th>Estado</th><th>Acción</th></tr>'+tickets.map(t=>'<tr><td><b>'+esc(t.ticket_number||t.id.slice(0,8))+'</b></td><td>'+new Date(t.created_at).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"})+'</td><td>'+esc(t.subject)+'</td><td>'+statusTag(t)+'</td><td><button class="s" data-act="support-open" data-id="'+esc(t.id)+'">Ver ticket</button></td></tr>').join("")+'</table></div>':'<p class="mu">Todavía no has enviado solicitudes de soporte.</p>';
- const thread=selected?'<div class="card"><div class="row2"><div><h2>'+esc(selected.subject)+'</h2><p class="mu">'+esc(selected.ticket_number||selected.id)+' · '+statusTag(selected)+'</p></div><button class="s" data-act="support-back">Volver a mis tickets</button></div><div class="notice">'+esc(selected.context)+'</div><p class="mu">Solicitado por '+esc(selected.requester_name)+' · '+esc(selected.requester_email)+'</p><h3>Conversación</h3>'+((selected.messages||[]).map(m=>'<div class="notice"><b>'+esc(m.sender_name)+'</b><p>'+esc(m.message)+'</p><small>'+new Date(m.created_at).toLocaleString("es-VE")+'</small></div>').join("")||'<p class="mu">Aún no hay respuestas del equipo de soporte.</p>')+(selected.status!=="closed"?'<form id="support-reply-form"><label>Enviar mensaje</label><textarea name="message" rows="3" maxlength="4000" required placeholder="Escribe tu respuesta o información adicional"></textarea><div class="btns"><button class="b" type="submit">Enviar mensaje</button></div></form>':'<p class="mu">Este ticket fue cerrado. Si necesitas más ayuda, crea una nueva solicitud.</p>')+'</div>':'';
- return '<div class="member-hero"><span class="legal-pill">Centro de ayuda</span><h2>Soporte técnico</h2><p class="mu">Envía una solicitud y consulta aquí las respuestas y el estado actualizado de tus tickets.</p></div><div class="card"><h2>Nueva solicitud</h2><form id="support-form">'+L("Asunto",'<input name="subject" maxlength="120" required placeholder="Ej. No puedo registrar una venta">')+L("Correo del solicitante",'<input name="email" type="email" maxlength="160" required value="'+esc(cu?.email||"")+'" placeholder="correo@ejemplo.com">')+L("Contexto de la solicitud",'<textarea name="context" rows="5" maxlength="4000" required placeholder="Explica qué ocurre, desde cuándo y qué necesitas."></textarea>')+'<div class="btns"><button class="b" type="submit">Enviar solicitud</button></div></form></div><div class="card"><div class="row2"><h2>Mis tickets solicitados</h2><button class="s" data-act="support-refresh">Actualizar</button></div>'+rows+'</div>'+thread;
+
+ return '<div class="member-hero"><span class="legal-pill">Centro de ayuda</span><h2>Soporte técnico</h2><p class="mu">Envía una solicitud y consulta aquí las respuestas y el estado actualizado de tus tickets.</p></div><div class="card"><h2>Nueva solicitud</h2><form id="support-form">'+L("Asunto",'<input name="subject" maxlength="120" required placeholder="Ej. No puedo registrar una venta">')+L("Correo del solicitante",'<input name="email" type="email" maxlength="160" required value="'+esc(cu?.email||"")+'" placeholder="correo@ejemplo.com">')+L("Contexto de la solicitud",'<textarea name="context" rows="5" maxlength="4000" required placeholder="Explica qué ocurre, desde cuándo y qué necesitas."></textarea>')+'<div class="btns"><button class="b" type="submit">Enviar solicitud</button></div></form></div><div class="card"><div class="row2"><h2>Mis tickets solicitados</h2><button class="s" data-act="support-refresh">Actualizar</button></div>'+rows+'</div>';
 }
 async function loadSupportTickets(){
  try{const d=await sbCall("support-list");supportTicketsCache=d.tickets||[];const byTicket={};(d.messages||[]).forEach(m=>(byTicket[m.ticket_id]??=[]).push(m));supportTicketsCache.forEach(t=>t.messages=byTicket[t.id]||[]);if(supportSelectedId&&!supportTicketsCache.some(t=>t.id===supportSelectedId))supportSelectedId="";render()}
  catch(e){toast(e.message,false)}
 }
+
+function drawSupportTicketModal(){
+ const old=document.getElementById("support-thread-modal");if(old)old.remove();
+ if(tab!=="soporte"||!supportSelectedId)return;
+ const t=supportTicketsCache.find(x=>x.id===supportSelectedId);if(!t)return;
+ const msgs=(t.messages||[]).map(m=>'<div class="notice"><b>'+esc(m.sender_name)+'</b><p>'+esc(m.message)+'</p><small>'+new Date(m.created_at).toLocaleString("es-VE")+'</small></div>').join("")||'<p class="mu">Aún no hay respuestas del equipo de soporte.</p>';
+ const html='<div class="mo" id="support-thread-modal"><div class="wide"><div class="row2"><div><h2>'+esc(t.subject)+'</h2><p class="mu">'+esc(t.ticket_number||t.id)+' · '+esc(supportStatusLabel(t.status))+'</p></div><button class="s" data-act="support-close">Cerrar</button></div><p><b>RIF del negocio:</b> '+esc(t.business?.rif||cloudContext?.business?.rif||"—")+'</p><div class="notice">'+esc(t.context)+'</div><p class="mu">Solicitado por '+esc(t.requester_name)+' · '+esc(t.requester_email)+'</p><h3>Conversación</h3>'+msgs+(t.status!=="closed"?'<form id="support-reply-form"><label>Enviar mensaje</label><textarea name="message" rows="3" maxlength="4000" required></textarea><div class="btns"><button class="b" type="submit">Enviar mensaje</button></div></form>':'<p class="mu">Este ticket fue cerrado.</p>')+'</div></div>';
+ document.body.insertAdjacentHTML("beforeend",html);
+}
+
 function vGit(){
  if(cloudMode){const cu=curUser();return (cu.role==="maestro"?'<div class="card"><h2>Administración de plataforma</h2><p class="mu">Desde aquí puedes revisar solicitudes de pago inicial. Los datos operativos de las empresas no se muestran en este panel.</p><button class="b" data-act="tab" data-id="solicitudes">Ver pagos pendientes</button></div>':usersCard())+negCard()+["lin","sub","mar","tip"].map(clasCard).join("")}
 
@@ -1034,7 +1044,7 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
   else if(a==="tab"){tab=id;render();if(id==="soporte"&&cloudSession)await loadSupportTickets()}
   else if(a==="support-refresh"){await loadSupportTickets()}
   else if(a==="support-open"){supportSelectedId=id;render()}
-  else if(a==="support-back"){supportSelectedId="";render()}
+  else if(a==="support-close"){supportSelectedId="";drawSupportTicketModal()}
   else if(a==="ueye"){const sp=bt.parentNode.querySelector(".pwv"),x=users().find(z=>z.u===id),sh=sp.dataset.s!=="1";sp.dataset.s=sh?"1":"";sp.textContent=sh?(x&&x.pw?x.pw:"no disponible"):"••••••••";bt.innerHTML=sh?EYE_OFF:EYE;bt.title=sh?"Ocultar clave":"Mostrar clave";bt.setAttribute("aria-label",bt.title)}
   else if(a==="eye"){const i=bt.parentNode.querySelector("input"),sh=i.type==="password";i.type=sh?"text":"password";bt.innerHTML=sh?EYE_OFF:EYE;bt.title=sh?"Ocultar clave":"Mostrar clave";bt.setAttribute("aria-label",bt.title)}
   else if(a==="cpay"){G.pg={pm:"",efb:"",efd:"",dol:""};G.cp={open:true,k:id};drawModal()}
