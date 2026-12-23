@@ -572,7 +572,6 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const CRM_VERSION="V1.1.9";
 const TABS=[["resumen","Resumen"],["solicitudes","Solicitudes de pago"],["vender","Vender"],["inv","Inventario"],["compras","Compras"],["clientes","Clientes"],["fiados","Deudores"],["tesoreria","Tesorería"],["tasas","Tasas"],["legal","Legal"],["membresia","Membresía"],["pagos","Pagos"],["soporte","Soporte técnico"],["admin","Admin"]];
 const PL={u:"Unidad",c:"Caja",b:"Brazo"};
-const SEED=[["consul","grande",20,1.43,1.4,120],["belmont","grande",20,2.64,1.4,200],["universal","grande",20,1.71,1.4,140],["lucky red","grande",20,2.81,1.4,220],["lucky nova","grande",20,3.04,1.4,250],["lucky cosmic","grande",20,3.04,1.4,250],["viceroy","grande",20,1.63,1.4,130],["belmont pequeño","pequeño",10,1.536,1.4,200],["pall mall","grande",20,0.83,1.5,80]];
 let tab="resumen",db=null,cart=[];
 const S={prod:[],venta:[],mov:[],cli:[],cfg:[],compra:[],gasto:[],repo:[]};
 
@@ -1235,7 +1234,6 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
     for(const l of cart)await put("mov",{pid:l.pid,t:"v",q:-l.units,f:iso,ref:vid});
     cart=[];G.s={pid:"",pres:"u",qty:"1",cust:"",credit:false,newc:"",pt:"",newtd:"V",newdoc:"",newtel:"",newdir:""};toast("Venta registrada: "+cod,true);render()}
   else if(a==="prod-template"){try{await downloadProductTemplate()}catch(e){alert(e&&e.message?e.message:"No se pudo generar la plantilla Excel.")}}
-  else if(a==="seed"){for(const x of SEED)if(!S.prod.some(p=>p.n.trim().toLowerCase()===x[0]))await put("prod",Object.assign({n:x[0],sz:x[1],upc:x[2],cpb:x[1]==="pequeño"?12:10,cu:x[3],mg:x[4],pm:x[5],min:2,on:true},DEF_P))}
   else if(a==="save"){const e2=G.e;if(!(e2.n||"").trim()||num(e2.upc)<1){alert("Falta el nombre o las unidades por caja.");return}
     const cl=await clasSave(e2);if(cl.err){alert(cl.err);return}
     await put("prod",Object.assign({id:e2.id,n:e2.n.trim(),sz:e2.sz||"grande",upc:num(e2.upc),cpb:num(e2.cpb)||10,cu:num(e2.cu),mg:num(e2.mg)||1.4,pm:num(e2.pm),min:num(e2.min),on:e2.on!==false,iva:!!e2.iva},cl));G.e={};render()}
