@@ -736,7 +736,7 @@ function vVen(){return vVen0()+vHis()}
 
 function vInv(){
   const r=rates(),tv=tvOf(r),IV=inv(),e=G.e,a=G.a;
-  const seed=!S.prod.length?`<div class="card"><h2>Comienza a cargar tu inventario</h2><p>Descarga la plantilla de Excel, completa los datos de tus productos sin cambiar los encabezados y luego selecciona el archivo para importarlos.</p><div class="btns"><button class="s" data-act="prod-template">Descargar plantilla Excel</button><label class="b" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0">Seleccionar archivo Excel<input id="prod-import-file" type="file" accept=".xlsx,.xls,.csv" style="display:none"></label></div><p class="mu">Puedes dejar vacíos los campos opcionales. No cambies los nombres de las columnas de la plantilla.</p></div>`:"";
+  const seed=`<div class="card"><h2>Carga de productos desde Excel</h2><p>Descarga la plantilla de Excel, completa los datos de tus productos sin cambiar los encabezados y luego selecciona el archivo para importarlos.</p><div class="btns"><button class="s" data-act="prod-template">Descargar plantilla Excel</button><label class="b" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0">Seleccionar archivo Excel<input id="prod-import-file" type="file" accept=".xlsx,.xls,.csv" style="display:none"></label></div><p class="mu">Puedes dejar vacíos los campos opcionales. No cambies los nombres de las columnas de la plantilla.</p></div>`;
   return seed+`<div class="card"><h2>Ajuste de inventario (conteo inicial, merma, etc.)</h2>
   <div class="row">${L("Producto",SE("a","pid",PO()))}${L("Presentación",SE("a","pres",PRES))}${L("Cantidad (+ o -)",I("a","qty",'type="number" inputmode="numeric"'))}${L("Motivo",SE("a","mot",["Conteo inicial","Merma","Robo","Error de conteo","Consumo propio"].map(x=>[x,x])))}<div><button class="b" data-act="adj">Aplicar</button></div></div></div>
   <div class="card"><h2>Productos</h2><p><button class="s" data-act="xo">Exportar a Excel</button></p><div class="row">${L("Buscar producto",I("pq","q",'type="search" placeholder="Nombre del producto" autocomplete="off"'))}${L("Línea",SE("pq","lin",pfOpt("lin")))}${L("Sublínea",SE("pq","sub",pfOpt("sub")))}${L("Marca",SE("pq","mar",pfOpt("mar")))}${L("Tipo",SE("pq","tip",pfOpt("tip")))}<div><button class="s" data-act="pq-clear">Limpiar filtros</button></div></div><div id="pl">${prodTable()}</div></div>`}
@@ -1638,7 +1638,7 @@ async function importProductFile(file){
   if(!ws)throw new Error("El archivo no contiene una hoja para leer.");
   const rows=X.utils.sheet_to_json(ws,{defval:"",raw:false});
   if(!rows.length)throw new Error("La hoja está vacía. Completa la plantilla antes de importarla.");
-  const required=["nombre","unidades_por_caja"],headers=Object.keys(rows[0]).map(x=>String(x).trim().toLowerCase());
+  const required=["nombre","tamano","unidades_por_caja","cajas_por_brazo","costo_por_caja_usd","factor_ganancia","precio_manual_por_unidad_bs","aviso_bajo_cajas","iva","linea","sublinea","marca","tipo"],headers=Object.keys(rows[0]).map(x=>String(x).trim().toLowerCase());
   const missing=required.filter(x=>!headers.includes(x));
   if(missing.length)throw new Error("Faltan columnas obligatorias o sus títulos fueron modificados: "+missing.join(", ")+". Descarga la plantilla y conserva sus encabezados.");
   const val=(o,k)=>o[k]===undefined?"":String(o[k]).trim(),numv=(o,k)=>{const s=val(o,k).replace(",",".");return s===""?0:Number(s)};
@@ -1646,10 +1646,11 @@ async function importProductFile(file){
   for(let ix=0;ix<rows.length;ix++){
     const o=rows[ix],name=val(o,"nombre"),upc=numv(o,"unidades_por_caja");
     if(!name&&!upc&&!Object.values(o).some(v=>String(v||"").trim()))continue;
-    if(!name||!Number.isFinite(upc)||upc<1){skipped++;continue}
+    const numericKeys=["cajas_por_brazo","costo_por_caja_usd","factor_ganancia","precio_manual_por_unidad_bs","aviso_bajo_cajas"],invalidNumber=numericKeys.some(k=>val(o,k)!==""&&(!Number.isFinite(numv(o,k))||numv(o,k)<0));
+    if(!name||!Number.isFinite(upc)||upc<1||invalidNumber){skipped++;continue}
     const size=val(o,"tamano").toLowerCase()==="pequeño"||val(o,"tamano").toLowerCase()==="pequeno"?"pequeño":"grande";
     const existing=S.prod.find(p=>(p.n||"").trim().toLowerCase()===name.toLowerCase());
-    const e={id:existing&&existing.id,n:name,sz:size,upc,cpb:numv(o,"cajas_por_brazo")||10,cu:numv(o,"costo_por_caja_usd"),mg:numv(o,"factor_ganancia")||1.4,pm:numv(o,"precio_manual_por_unidad_bs"),min:numv(o,"aviso_bajo_cajas")||2,on:existing?existing.on!==false:true,iva:["si","sí","1","true","yes"].includes(val(o,"iva").toLowerCase())};
+    const e={id:existing&&existing.id,n:name,sz:size,upc,cpb:val(o,"cajas_por_brazo")===""?10:numv(o,"cajas_por_brazo"),cu:numv(o,"costo_por_caja_usd"),mg:val(o,"factor_ganancia")===""?1.4:numv(o,"factor_ganancia"),pm:numv(o,"precio_manual_por_unidad_bs"),min:val(o,"aviso_bajo_cajas")===""?2:numv(o,"aviso_bajo_cajas"),on:existing?existing.on!==false:true,iva:["si","sí","1","true","yes"].includes(val(o,"iva").toLowerCase())};
     const cl=await clasSave(Object.assign({},e,{lin:val(o,"linea"),sub:val(o,"sublinea"),mar:val(o,"marca"),tip:val(o,"tipo")}));
     if(cl.err)throw new Error("Fila "+(ix+2)+": "+cl.err);
     await put("prod",Object.assign({},existing||{},e,cl));
