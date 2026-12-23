@@ -964,7 +964,7 @@ function vMembresia(){
  const packages=catalog.filter(p=>p&&!p.is_initial&&Number.isFinite(Number(p.price))&&Number(p.price)>=0);
  const initial=catalog.find(p=>p&&p.is_initial);
  const initialPrice=initial&&Number.isFinite(Number(initial.price))?Number(initial.price):20;
- const canBuy=curUser()?.role==="admin";
+ const canBuy=curUser()?.role==="admin"&&!(cloudContext?.renewalPayments||[]).some(p=>p.status==="pending_review");
  const renewalStatus=(cloudContext?.renewalPayments||[]).map(p=>'<p><b>'+esc(p.package_name||"Renovación")+'</b> · $'+Number(p.amount||0).toFixed(2)+' · '+(p.status==="rejected"?"Pago rechazado":"En validación")+(p.rejection_reason?' · '+esc(p.rejection_reason):"")+'</p>').join("");
  const plans=packages.map(p=>{
   const days=Math.max(1,Number(p.duration_days)||30);
