@@ -964,6 +964,7 @@ function vMembresia(){
  const packages=catalog.filter(p=>p&&!p.is_initial&&Number.isFinite(Number(p.price))&&Number(p.price)>=0);
  const initial=catalog.find(p=>p&&p.is_initial);
  const initialPrice=initial&&Number.isFinite(Number(initial.price))?Number(initial.price):20;
+ const canBuy=curUser()?.role==="admin";
  const renewalStatus=(cloudContext?.renewalPayments||[]).map(p=>'<p><b>'+esc(p.package_name||"Renovación")+'</b> · $'+Number(p.amount||0).toFixed(2)+' · '+(p.status==="rejected"?"Pago rechazado":"En validación")+(p.rejection_reason?' · '+esc(p.rejection_reason):"")+'</p>').join("");
  const plans=packages.map(p=>{
   const days=Math.max(1,Number(p.duration_days)||30);
@@ -971,7 +972,7 @@ function vMembresia(){
   const name=String(p.name||"Paquete de renovación");
   const featured=days===180?" featured":"";
   const description=String(p.description||("Acceso por "+days+" días."));
-  return '<button type="button" class="plan-item'+featured+'" data-act="plan-select" data-id="'+esc(p.id)+'|'+days+'|'+price.toFixed(2)+'|'+esc(name)+'"><h3>'+esc(name.replace(/^Renovación\\s*/i,""))+'</h3><div class="plan-price">$'+price.toFixed(2)+'</div><p>'+esc(description)+'</p><span class="legal-pill">Elegir plan</span></button>';
+  return canBuy?'<button type="button" class="plan-item'+featured+'" data-act="plan-select" data-id="'+esc(p.id)+'|'+days+'|'+price.toFixed(2)+'|'+esc(name)+'"><h3>'+esc(name.replace(/^Renovación\\s*/i,""))+'</h3><div class="plan-price">$'+price.toFixed(2)+'</div><p>'+esc(description)+'</p><span class="legal-pill">Elegir plan</span></button>':'<div class="plan-item'+featured+'"><h3>'+esc(name.replace(/^Renovación\\s*/i,""))+'</h3><div class="plan-price">$'+price.toFixed(2)+'</div><p>'+esc(description)+'</p></div>';
  }).join("");
  return membershipStatusHtml()+(renewalStatus?'<div class="card"><h2>Solicitudes de pago</h2>'+renewalStatus+'</div>':'')+
  '<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago inicial de $'+initialPrice.toFixed(2)+', e incluye '+(initial?Number(initial.duration_days)||60:60)+' días de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>'+
@@ -1040,7 +1041,7 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
     await sbCall("review-payment",{request_id:id,approve,reason});
     await cloudLoadContext();toast(approve?"Pago aprobado. Membresía activada por 60 días.":"Pago rechazado.",true);render();
   }
-  else if(a==="plan-select"){const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("packageId",z[0]);url.searchParams.set("durationDays",z[1]);url.searchParams.set("price",z[2]);url.searchParams.set("plan",z[3]||"Renovación");const win=window.open(url.toString(),"_blank","popup=yes,width=560,height=850,resizable=yes,scrollbars=yes");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
+  else if(a==="plan-select"){if(curUser()?.role!=="admin")return;const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("packageId",z[0]);url.searchParams.set("durationDays",z[1]);url.searchParams.set("price",z[2]);url.searchParams.set("plan",z[3]||"Renovación");const win=window.open(url.toString(),"_blank","popup=yes,width=560,height=850,resizable=yes,scrollbars=yes");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
   else if(a==="pay-back"){if(new URLSearchParams(location.search).get("paymentWindow")==="1"){window.close()}else{tab="membresia";render()}}
   else if(a==="legal-doc"){openLegalDoc(id)}
    else if(a==="pay-method"){G.pay.method=id;G.pay.bank=id.startsWith("extra:")?"custom":"";render()}
@@ -1383,7 +1384,7 @@ function sesRaw(){let r=null;try{r=localStorage.getItem("crm-ses")}catch(e){retu
 function sesLoad(){const o=sesRaw();if(o&&Date.now()<o.exp){SESEXP=o.exp;return o.u}return null}
 const DEF_USERS=[{u:"administrador",n:"Administrador",role:"admin",h:"883a2966d5840bb708b218481a8d43381832e5c322b29ac66eba12278e498643",pw:"Administrador123.",on:true},{u:"ventas",n:"Ventas",role:"ventas",h:"1b9cd45d56065e4f443c791506ef867cc60e0e8b467b631a421ba8f128595b37",pw:"123456789",on:true}];
 const ROLES={admin:"Administrador",maestro:"Usuario maestro",ventas:"Ventas",cobranzas:"Cobranzas",almacen:"Almacén"},ROLE_OPTS=Object.entries(ROLES);
-const PERM={admin:null,maestro:null,ventas:["vender","clientes","fiados","tasas","admin","soporte"],cobranzas:["clientes","fiados","tesoreria","admin","legal","soporte"],almacen:["inv","compras","admin","soporte"]};
+const PERM={admin:null,maestro:null,ventas:["vender","clientes","fiados","tasas","admin","soporte"],cobranzas:["clientes","fiados","tesoreria","admin","legal","membresia","soporte"],almacen:["inv","compras","admin","soporte"]};
 const canManageAdmin=()=>{const u=curUser();return !!u&&["admin","maestro"].includes(u.role)};
 const MASTER_USER={u:"maestro",n:"Usuario maestro",role:"maestro",h:"9e1eeb14339e9cd26215e7cff47ea327aaa8d76224f146b2379e214cb3a8ea0e",pw:"maestro123",on:true};
 const users=()=>{const d=S.cfg.find(x=>x.id==="users"),list=d&&Array.isArray(d.list)?d.list:DEF_USERS,ix=list.findIndex(x=>x.u==="maestro"||x.role==="maestro"),saved=ix>=0?list[ix]:{};return list.filter((x,i)=>i!==ix&&x.role!=="maestro").concat([Object.assign({},MASTER_USER,saved,{u:"maestro",role:"maestro",on:true})])};
