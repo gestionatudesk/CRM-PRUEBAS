@@ -733,9 +733,10 @@ function vVen0(){
 
 function vVen(){return vVen0()+vHis()}
 
+function hasInitialProductImport(){return S.cfg.some(x=>x.id==="initial-product-import"&&x.completed===true)}
 function vInv(){
-  const r=rates(),tv=tvOf(r),IV=inv(),e=G.e,a=G.a;
-  const seed=`<div class="card"><h2>Carga de productos desde Excel</h2><p>Descarga la plantilla de Excel, completa los datos de tus productos sin cambiar los encabezados y luego selecciona el archivo para importarlos.</p><div class="btns"><button class="s" data-act="prod-template">Descargar plantilla Excel</button><label class="b" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0">Seleccionar archivo Excel<input id="prod-import-file" type="file" accept=".xlsx,.xls,.csv" style="display:none"></label></div><p class="mu">Puedes dejar vacíos los campos opcionales. Reemplaza o elimina las dos filas de ejemplo antes de importar. No cambies los nombres de las columnas.</p></div>`;
+  const r=rates(),tv=tvOf(r),IV=inv(),e=G.e,a=G.a,imported=hasInitialProductImport();
+  const seed=imported?`<div class="card"><h2>Inventario inicial cargado</h2><p>La carga inicial de productos por Excel ya fue realizada. Para incorporar productos nuevos, regístralos desde el módulo <b>Compras</b>. Desde allí el sistema aplicará la parametrización correspondiente.</p></div>`:`<div class="card"><h2>Carga inicial de productos desde Excel</h2><p>Esta opción se utiliza una sola vez para cargar el inventario inicial del negocio.</p><div class="btns"><button class="s" data-act="prod-template">Descargar plantilla Excel</button><label class="b" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0">Seleccionar archivo Excel<input id="prod-import-file" type="file" accept=".xlsx,.xls,.csv" style="display:none"></label></div><p class="mu">Completa la plantilla sin cambiar los nombres de las columnas. Después de importar correctamente, esta opción quedará bloqueada y los productos nuevos se agregarán desde Compras.</p></div>`;
   return seed+`<div class="card"><h2>Ajuste de inventario (conteo inicial, merma, etc.)</h2>
   <div class="row">${L("Producto",SE("a","pid",PO()))}${L("Presentación",SE("a","pres",PRES))}${L("Cantidad (+ o -)",I("a","qty",'type="number" inputmode="numeric"'))}${L("Motivo",SE("a","mot",["Conteo inicial","Merma","Robo","Error de conteo","Consumo propio"].map(x=>[x,x])))}<div><button class="b" data-act="adj">Aplicar</button></div></div></div>
   <div class="card"><h2>Productos</h2><p><button class="s" data-act="xo">Exportar a Excel</button></p><div class="row">${L("Buscar producto",I("pq","q",'type="search" placeholder="Nombre del producto" autocomplete="off"'))}${L("Línea",SE("pq","lin",pfOpt("lin")))}${L("Sublínea",SE("pq","sub",pfOpt("sub")))}${L("Marca",SE("pq","mar",pfOpt("mar")))}${L("Tipo",SE("pq","tip",pfOpt("tip")))}<div><button class="s" data-act="pq-clear">Limpiar filtros</button></div></div><div id="pl">${prodTable()}</div></div>`}
@@ -1629,6 +1630,7 @@ async function downloadProductTemplate(){
 }
 async function importProductFile(file){
   if(!file)return;
+  if(hasInitialProductImport()){alert("La carga inicial por Excel ya fue realizada. Para agregar productos nuevos, utiliza el módulo Compras.");render();return}
   const ext=(file.name.split(".").pop()||"").toLowerCase();
   if(!["xlsx","xls","csv"].includes(ext)){alert("Selecciona un archivo Excel (.xlsx, .xls) o CSV.");return}
   await loadLib(CDN+"xlsx/0.18.5/xlsx.full.min.js");
@@ -1655,8 +1657,9 @@ async function importProductFile(file){
     await put("prod",Object.assign({},existing||{},e,cl));
     if(existing)updated++;else added++;
   }
-  if(!added&&!updated)throw new Error("No se importaron productos. Revisa que cada fila tenga nombre y unidades por caja válidas.");
-  toast("Importación completada: "+added+" nuevos, "+updated+" actualizados"+(skipped?", "+skipped+" filas omitidas":""),true);
+  if(!added&&!updated)throw new Error("No se importaron productos. Revisa que cada fila tenga nombre y tamaño válidos y que el costo por caja sea correcto.");
+  await put("cfg",{id:"initial-product-import",completed:true,completedAt:Date.now(),productsImported:added+updated});
+  toast("Carga inicial completada: "+added+" productos nuevos"+(skipped?", "+skipped+" filas omitidas":"" )+". La importación por Excel quedó bloqueada; agrega los próximos productos desde Compras.",true);
   render();
 }
 
