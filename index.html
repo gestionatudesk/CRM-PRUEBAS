@@ -964,12 +964,7 @@ function vMembresia(){
   const description=String(p.description||("Acceso por "+days+" días."));
   return '<button type="button" class="plan-item'+featured+'" data-act="plan-select" data-id="'+esc(p.id)+'|'+days+'|'+price.toFixed(2)+'|'+esc(name)+'"><h3>'+esc(name.replace(/^Renovación\s*/i,""))+'</h3><div class="plan-price">$'+price.toFixed(2)+'</div><p>'+esc(description)+'</p><span class="legal-pill">Elegir plan</span></button>';
  }).join("");
- const pending=cloudContext?.renewalPayments||[];
- const pendingHtml=pending.length?'<div class="card"><h2>Solicitudes de pago</h2>'+pending.map(p=>'<p><b>'+esc(p.package_name||"Renovación")+'</b> · 
- '<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago inicial de $'+initialPrice.toFixed(2)+', e incluye '+(initial?Number(initial.duration_days)||60:60)+' días de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>'+
- '<div class="card"><h2>Planes de renovación</h2><div class="plans-grid">'+(plans||'<p class="mu">No hay paquetes de renovación activos en este momento.</p>')+'</div><p class="mu" style="margin-top:12px">Los planes se pagan por adelantado. El medio de pago, moneda efectiva, impuestos y comisiones aplicables deben informarse antes de confirmar la compra.</p></div>';
-}+Number(p.amount||0).toFixed(2)+' · '+(p.status==="rejected"?"Rechazado":"En validación")+(p.rejection_reason?' · '+esc(p.rejection_reason):"")+'</p>').join("")+'</div>':'';
- return membershipStatusHtml()+pendingHtml+
+ return membershipStatusHtml()+
  '<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago inicial de $'+initialPrice.toFixed(2)+', e incluye '+(initial?Number(initial.duration_days)||60:60)+' días de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>'+
  '<div class="card"><h2>Planes de renovación</h2><div class="plans-grid">'+(plans||'<p class="mu">No hay paquetes de renovación activos en este momento.</p>')+'</div><p class="mu" style="margin-top:12px">Los planes se pagan por adelantado. El medio de pago, moneda efectiva, impuestos y comisiones aplicables deben informarse antes de confirmar la compra.</p></div>';
 }
