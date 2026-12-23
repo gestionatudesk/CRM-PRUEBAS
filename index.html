@@ -1003,11 +1003,23 @@ function membershipReceiptMarkup(p){
  return '<div class="membership-receipt-paper"><div style="text-align:center;border-bottom:2px solid #315f91;padding-bottom:14px;margin-bottom:14px"><div style="font-size:12px;letter-spacing:2px;color:#315f91;font-weight:800">GESTIONA TU DESK</div><h2 style="margin:6px 0;color:#17283b">Comprobante de pago</h2><div style="font-size:12px;color:#64748b">Registro interno de membresía</div></div>'+pairs.map(x=>'<div style="display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid #e2e8f0"><span style="color:#64748b">'+esc(x[0])+'</span><b style="text-align:right;color:#17283b">'+esc(x[1])+'</b></div>').join("")+'<p style="font-size:11px;color:#64748b;margin-top:18px">Este documento es un comprobante interno de pago. No constituye factura fiscal ni sustituye un documento fiscal.</p><div style="text-align:center;font-size:11px;color:#64748b;margin-top:18px">Gracias por tu preferencia.</div></div>';
 }
 function drawMembershipReceiptModal(){
- const old=document.getElementById("membership-receipt-modal");if(old)old.remove();
+ const previous=document.getElementById("membership-receipt-modal");if(previous)previous.remove();
  if(!G.mh?.open)return;
- const p=(cloudContext?.paymentHistory||[]).find(x=>x.id===G.mh.id);if(!p){G.mh.open=false;return}
- const html='<div class="mo" id="membership-receipt-modal" style="z-index:100"><div class="wide" style="max-width:680px;background:var(--card)"><div class="row2" style="align-items:center"><h2>Recibo de pago</h2><span class="tag g">Validado</span></div>'+membershipReceiptMarkup(p)+'<div class="btns" style="justify-content:space-between"><button class="s" data-act="membership-receipt-back">Regresar</button><div><button class="s" data-act="membership-receipt-image">Descargar imagen</button> <button class="b" data-act="membership-receipt-print">Imprimir / Guardar PDF</button></div></div></div></div>';
- document.body.insertAdjacentHTML("beforeend",html);
+ const payment=(cloudContext?.paymentHistory||[]).find(x=>x.id===G.mh.id);if(!payment){G.mh.open=false;return}
+ const modal=document.createElement("div");modal.className="mo";modal.id="membership-receipt-modal";modal.style.zIndex="100";
+ const panel=document.createElement("div");panel.className="wide";panel.style.maxWidth="680px";panel.style.background="var(--card)";
+ const header=document.createElement("div");header.className="row2";header.style.alignItems="center";
+ const heading=document.createElement("h2");heading.textContent="Recibo de pago";
+ const status=document.createElement("span");status.className="tag g";status.textContent="Validado";
+ header.append(heading,status);
+ const receipt=document.createElement("div");receipt.innerHTML=membershipReceiptMarkup(payment);
+ const actions=document.createElement("div");actions.className="btns";actions.style.justifyContent="space-between";
+ const back=document.createElement("button");back.className="s";back.dataset.act="membership-receipt-back";back.textContent="Regresar";
+ const right=document.createElement("div");
+ const image=document.createElement("button");image.className="s";image.dataset.act="membership-receipt-image";image.textContent="Descargar imagen";
+ const print=document.createElement("button");print.className="b";print.dataset.act="membership-receipt-print";print.textContent="Imprimir / Guardar PDF";
+ right.append(image,document.createTextNode(" "),print);actions.append(back,right);
+ panel.append(header,receipt,actions);modal.append(panel);document.body.append(modal);
 }
 function downloadMembershipReceiptImage(p){
  const b=cloudContext?.business||{},d=p?.payment_details||{},bs=membershipPaidBs(p),method=membershipMethod(p),local=/transferencia|pago móvil/i.test(method),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1787,11 +1799,23 @@ function membershipReceiptMarkup(p){
  return '<div class="membership-receipt-paper"><div style="text-align:center;border-bottom:2px solid #315f91;padding-bottom:14px;margin-bottom:14px"><div style="font-size:12px;letter-spacing:2px;color:#315f91;font-weight:800">GESTIONA TU DESK</div><h2 style="margin:6px 0;color:#17283b">Comprobante de pago</h2><div style="font-size:12px;color:#64748b">Registro interno de membresía</div></div>'+pairs.map(x=>'<div style="display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid #e2e8f0"><span style="color:#64748b">'+esc(x[0])+'</span><b style="text-align:right;color:#17283b">'+esc(x[1])+'</b></div>').join("")+'<p style="font-size:11px;color:#64748b;margin-top:18px">Este documento es un comprobante interno de pago. No constituye factura fiscal ni sustituye un documento fiscal.</p><div style="text-align:center;font-size:11px;color:#64748b;margin-top:18px">Gracias por tu preferencia.</div></div>';
 }
 function drawMembershipReceiptModal(){
- const old=document.getElementById("membership-receipt-modal");if(old)old.remove();
+ const previous=document.getElementById("membership-receipt-modal");if(previous)previous.remove();
  if(!G.mh?.open)return;
- const p=(cloudContext?.paymentHistory||[]).find(x=>x.id===G.mh.id);if(!p){G.mh.open=false;return}
- const html='<div class="mo" id="membership-receipt-modal" style="z-index:100"><div class="wide" style="max-width:680px;background:var(--card)"><div class="row2" style="align-items:center"><h2>Recibo de pago</h2><span class="tag g">Validado</span></div>'+membershipReceiptMarkup(p)+'<div class="btns" style="justify-content:space-between"><button class="s" data-act="membership-receipt-back">Regresar</button><div><button class="s" data-act="membership-receipt-image">Descargar imagen</button> <button class="b" data-act="membership-receipt-print">Imprimir / Guardar PDF</button></div></div></div></div>';
- document.body.insertAdjacentHTML("beforeend",html);
+ const payment=(cloudContext?.paymentHistory||[]).find(x=>x.id===G.mh.id);if(!payment){G.mh.open=false;return}
+ const modal=document.createElement("div");modal.className="mo";modal.id="membership-receipt-modal";modal.style.zIndex="100";
+ const panel=document.createElement("div");panel.className="wide";panel.style.maxWidth="680px";panel.style.background="var(--card)";
+ const header=document.createElement("div");header.className="row2";header.style.alignItems="center";
+ const heading=document.createElement("h2");heading.textContent="Recibo de pago";
+ const status=document.createElement("span");status.className="tag g";status.textContent="Validado";
+ header.append(heading,status);
+ const receipt=document.createElement("div");receipt.innerHTML=membershipReceiptMarkup(payment);
+ const actions=document.createElement("div");actions.className="btns";actions.style.justifyContent="space-between";
+ const back=document.createElement("button");back.className="s";back.dataset.act="membership-receipt-back";back.textContent="Regresar";
+ const right=document.createElement("div");
+ const image=document.createElement("button");image.className="s";image.dataset.act="membership-receipt-image";image.textContent="Descargar imagen";
+ const print=document.createElement("button");print.className="b";print.dataset.act="membership-receipt-print";print.textContent="Imprimir / Guardar PDF";
+ right.append(image,document.createTextNode(" "),print);actions.append(back,right);
+ panel.append(header,receipt,actions);modal.append(panel);document.body.append(modal);
 }
 function downloadMembershipReceiptImage(p){
  const b=cloudContext?.business||{},d=p?.payment_details||{},bs=membershipPaidBs(p),method=membershipMethod(p),local=/transferencia|pago móvil/i.test(method),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
