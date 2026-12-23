@@ -1447,8 +1447,9 @@ function vOnboarding(){
  <div class="card"><h2>Métodos de pago · $${initialAmount.toFixed(2)} USD</h2><p class="mu">Selecciona uno de los métodos y realiza el pago. Si pagas en bolívares, utiliza la tasa oficial vigente.</p>${transfer}${mobile}
  <div class="card"><b>Binance</b><p>Beneficiario: ${esc(bin.holder||"—")}</p><p>Usuario: ${esc(bin.user||"—")}</p><p>Moneda: ${esc(bin.currency||"USDT")}</p></div>
  <div class="card"><b>Zelle</b><p>Beneficiario: ${esc(zel.holder||"—")}</p><p>Correo: ${esc(zel.email||"—")}</p></div>
- <form id="onboarding-payment-form">${L("Método utilizado",'<select name="method" required><option value="">Selecciona…</option><option value="transfer">Transferencia bancaria</option><option value="mobile">Pago móvil</option><option value="binance">Binance</option><option value="zelle">Zelle</option></select>')}
- ${L("Número de referencia o identificación de la operación",'<input name="reference" required maxlength="120" placeholder="Referencia del pago">')}
+ <form id="onboarding-payment-form">\${L("Método utilizado",'<select name="method" required><option value="">Selecciona…</option><option value="transfer">Transferencia bancaria</option><option value="mobile">Pago móvil</option><option value="binance">Binance</option><option value="zelle">Zelle</option></select>')}
+ \${L("Monto realmente pagado en bolívares (solo transferencia o pago móvil)",'<input name="paidAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 1250.00">')}
+ \${L("Número de referencia o identificación de la operación",'<input name="reference" required maxlength="120" placeholder="Referencia del pago">')}
  <div class="btns"><button class="b" type="submit">Ya registré el pago</button><button class="s" type="button" data-act="logout">Cerrar sesión</button></div></form></div>`;
 }
 function vSolicitudes(){
@@ -1587,9 +1588,10 @@ document.addEventListener("submit",async e=>{
   return;
  }
  if(e.target&&e.target.id==="onboarding-payment-form"){
-  e.preventDefault();const form=e.target,method=form.elements.method.value,reference=(form.elements.reference.value||"").trim();
+  e.preventDefault();const form=e.target,method=form.elements.method.value,reference=(form.elements.reference.value||"").trim(),paidAmount=(form.elements.paidAmount.value||"").trim();
   if(!method||!reference){alert("Selecciona el método e indica la referencia.");return}
-  try{await sbCall("submit-payment",{method,reference});await cloudLoadContext();toast("Pago registrado. Quedó pendiente de revisión.",true);render()}catch(err){alert(err.message)}
+  if((method==="transfer"||method==="mobile")&&(!paidAmount||!Number.isFinite(Number(paidAmount))||Number(paidAmount)<=0)){alert("Indica el monto realmente pagado en bolívares.");return}
+  try{await sbCall("submit-payment",{method,reference,details:{paidAmount:(method==="transfer"||method==="mobile")?paidAmount:null}});await cloudLoadContext();toast("Pago registrado. Quedó pendiente de revisión.",true);render()}catch(err){alert(err.message)}
   return;
  }
 });
