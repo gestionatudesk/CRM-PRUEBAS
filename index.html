@@ -602,7 +602,17 @@ async function sbRefresh(){
 async function cloudLoadContext(){
   const data=await sbCall("get-context");cloudContext=data;cloudProfile=data.profile;
   if(cloudProfile.role==="maestro"){const q=await sbCall("master-pending");cloudRequests=q.requests||[]}
-  if(cloudProfile.role==="admin"){try{const q=await sbCall("membership-payment-list");cloudContext.renewalPayments=q.payments||[]}catch(e){cloudContext.renewalPayments=[];console.warn("No se pudieron cargar las renovaciones:",e.message)}}
+  if(cloudProfile.role==="admin"){
+    try{
+      const [q,h]=await Promise.all([sbCall("membership-payment-list"),sbCall("membership-payment-history")]);
+      cloudContext.renewalPayments=q.payments||[];
+      cloudContext.paymentHistory=h.payments||[];
+    }catch(e){
+      cloudContext.renewalPayments=cloudContext.renewalPayments||[];
+      cloudContext.paymentHistory=cloudContext.paymentHistory||[];
+      console.warn("No se pudo cargar el historial de pagos:",e.message);
+    }
+  }
   return data;
 }
 async function cloudPullRecords(){
@@ -617,7 +627,7 @@ function cloudSaveSession(data){
 }
 function cloudClearSession(){cloudSession=null;cloudProfile=null;cloudContext=null;cloudRequests=[];SES=null;SESEXP=0;try{localStorage.removeItem("crm-sb-session");localStorage.removeItem("crm-ses")}catch(e){}}
 
-const G={s:{pid:"",pres:"u",qty:"1",cust:"",credit:false,newc:"",pt:"",newtd:"V",newdoc:"",newtel:"",newdir:""},c:{pid:"",pres:"c",qty:"1",mon:"USD",costo:"",tasa:"",prov:"Bigott",fac:"",items:[],newn:"",newsz:"grande",newupc:"20",newcpb:"10",newmg:"1.4",newpm:"",newiva:false,tipoPres:"Unidad",lin:"TABACOS Y SUCEDANEOS",sub:"CIGARRILLOS",mar:"",tip:"CIGARROS",lin_n:"",sub_n:"",mar_n:"",tip_n:"",cond:"contado",dias:""},a:{pid:"",pres:"u",qty:"",mot:"Conteo inicial"},e:{},r:null,p:{},t:{c:"",m:"",f:"",src:"",mov:"uso"},pg:{pm:"",efb:"",efd:"",dol:""},pge:{open:false,id:""},cv:{open:false,k:""},dd:{open:false,cid:""},mv:{open:false,pid:""},xm:{open:false},xo:{tipo:"inv",filt:"si"},ac:{},m:{open:false,step:"form",cid:"",tipo:"pm",monto:""},pay:{plan:"",price:0,method:"",bank:""},paycfg:{bcv:"",mercantil_titular:"",mercantil_banco:"Mercantil",mercantil_cuenta:"",mercantil_doc:"",mercantil_phone:"",bnc_titular:"",bnc_cuenta:"",bnc_doc:"",bnc_phone:"",zelle_name:"",zelle_email:"",binance_name:"",binance_id:"",binance_network:""},h:{q:"",e:""},pch:{k:"mes",mes:""},pte:{k:"todo",mes:""},d:{open:false,sid:""},cq:{q:"",d:""},cl:{q:""},cc:{open:false,id:"",salesLimit:5,payLimit:5},pv:{open:false,rid:""},pq:{q:"",d:"",lin:"",sub:"",mar:"",tip:""},ce:{open:false,id:"",n:"",td:"V",doc:"",tel:"",dir:"",on:"1"},ng:null,cp:{open:false,k:""},rv:{d:"",h:""},rc:{d:"",h:""},ru:{d:"",h:""},rr:{d:"",h:""},rp:{d:"",h:""},rt:{d:"",h:""},cm:{open:false},an:{open:false,sid:"",mot:""},ca:{open:false,k:"",mot:""},un:{open:false,u:"",pw:"",role:"ventas"},ue:{open:false,u:"",n:"",role:"ventas",on:"1",pw:""},lg:{u:"",p:"",err:""},up:{open:false,u:"",pw:"",pw2:""}};
+const G={s:{pid:"",pres:"u",qty:"1",cust:"",credit:false,newc:"",pt:"",newtd:"V",newdoc:"",newtel:"",newdir:""},c:{pid:"",pres:"c",qty:"1",mon:"USD",costo:"",tasa:"",prov:"Bigott",fac:"",items:[],newn:"",newsz:"grande",newupc:"20",newcpb:"10",newmg:"1.4",newpm:"",newiva:false,tipoPres:"Unidad",lin:"TABACOS Y SUCEDANEOS",sub:"CIGARRILLOS",mar:"",tip:"CIGARROS",lin_n:"",sub_n:"",mar_n:"",tip_n:"",cond:"contado",dias:""},a:{pid:"",pres:"u",qty:"",mot:"Conteo inicial"},e:{},r:null,p:{},t:{c:"",m:"",f:"",src:"",mov:"uso"},pg:{pm:"",efb:"",efd:"",dol:""},pge:{open:false,id:""},cv:{open:false,k:""},dd:{open:false,cid:""},mv:{open:false,pid:""},xm:{open:false},xo:{tipo:"inv",filt:"si"},ac:{},m:{open:false,step:"form",cid:"",tipo:"pm",monto:""},pay:{plan:"",price:0,method:"",bank:""},mh:{page:1,open:false,id:""},paycfg:{bcv:"",mercantil_titular:"",mercantil_banco:"Mercantil",mercantil_cuenta:"",mercantil_doc:"",mercantil_phone:"",bnc_titular:"",bnc_cuenta:"",bnc_doc:"",bnc_phone:"",zelle_name:"",zelle_email:"",binance_name:"",binance_id:"",binance_network:""},h:{q:"",e:""},pch:{k:"mes",mes:""},pte:{k:"todo",mes:""},d:{open:false,sid:""},cq:{q:"",d:""},cl:{q:""},cc:{open:false,id:"",salesLimit:5,payLimit:5},pv:{open:false,rid:""},pq:{q:"",d:"",lin:"",sub:"",mar:"",tip:""},ce:{open:false,id:"",n:"",td:"V",doc:"",tel:"",dir:"",on:"1"},ng:null,cp:{open:false,k:""},rv:{d:"",h:""},rc:{d:"",h:""},ru:{d:"",h:""},rr:{d:"",h:""},rp:{d:"",h:""},rt:{d:"",h:""},cm:{open:false},an:{open:false,sid:"",mot:""},ca:{open:false,k:"",mot:""},un:{open:false,u:"",pw:"",role:"ventas"},ue:{open:false,u:"",n:"",role:"ventas",on:"1",pw:""},lg:{u:"",p:"",err:""},up:{open:false,u:"",pw:"",pw2:""}};
 
 function rates(){return S.cfg.find(x=>x.id==="rates")||{oficial:896.12,binance:1011.61,fecha:"2026-11-06",hist:[],def:true}}
 const tvOf=r=>(num(r.oficial)+num(r.binance))/2;
@@ -661,7 +671,7 @@ function render(){
     $("#nav").style.display="";$("#rt").style.display="";$("main h1").style.display="";
     $("#rt").innerHTML='Usuario: <b>'+esc(cu.n)+'</b> · Empresa: <b>'+esc(cloudContext.business.trade_name||cloudContext.business.legal_name||"")+'</b> · Membresía vencida <button class="s" data-act="logout">Cerrar sesión</button>';
     $("#nav").innerHTML='<button class="on" data-act="tab" data-id="membresia">Membresía</button>';
-    tab="membresia";$("#v").innerHTML=vMembresia();drawModal();drawSupportTicketModal();return;
+    tab="membresia";$("#v").innerHTML=vMembresia();drawModal();drawSupportTicketModal();drawMembershipReceiptModal();return;
    }
    $("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML=vOnboarding();drawModal();return
   }
@@ -671,7 +681,7 @@ function render(){
   const AT=TABS.filter(t=>(t[0]!=="solicitudes"||cu.role==="maestro")&&(t[0]!=="pagos"||cu.role==="maestro")&&(!PERM[cu.role]||PERM[cu.role].includes(t[0])));if(!AT.some(t=>t[0]===tab))tab=AT[0][0];
   $("#rt").innerHTML='Usuario: <b>'+esc(cu.n)+'</b> · Empresa: <b>'+esc(cloudContext.business?.trade_name||cloudContext.business?.legal_name||"Usuario maestro")+'</b> <span class="mu">· '+CRM_VERSION+'</span> <button class="s" data-act="logout">Cerrar sesión</button>';
   $("#nav").innerHTML=AT.map(t=>'<button class="'+(t[0]===tab?"on":"")+'" data-act="tab" data-id="'+t[0]+'">'+t[1]+'</button>').join("");
-  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,soporte:vSoporte,admin:vGit,solicitudes:vSolicitudes})[tab]();drawModal();drawSupportTicketModal()
+  $("#v").innerHTML=({resumen:vRes,vender:vVen,inv:vInv,compras:vCom,clientes:vClientes,fiados:vFia,tesoreria:vTes,hist:vHis,tasas:vTas,legal:vLegal,membresia:vMembresia,pagos:vPagos,soporte:vSoporte,admin:vGit,solicitudes:vSolicitudes})[tab]();drawModal();drawSupportTicketModal();if(tab==="membresia")drawMembershipReceiptModal()
 }
 
 const I=(g,k,x)=>`<input data-g="${g}" data-f="${k}" value="${esc(G[g][k]==null?"":G[g][k])}" ${x||""}>`;
@@ -959,6 +969,60 @@ function membershipStatusHtml(){
  const remaining=end&&!isNaN(end)?Math.max(0,Math.ceil((end-now)/864e5)):0,total=Math.max(1,num(cloud?.total_days)||num(x.totalDays)||remaining||1),pct=end?Math.max(0,Math.min(100,remaining/total*100)):0;
  return '<div class="card member-countdown"><h2>Vigencia de tu membresía</h2>'+(end?'<p><b>'+remaining+'</b> días restantes · Vence el '+end.toLocaleDateString("es-VE")+(start?' · Inició el '+start.toLocaleDateString("es-VE"):'')+'</p><div style="height:14px;border-radius:20px;background:var(--bd);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#18a66a,#39c7a0);border-radius:20px"></div></div><p class="mu">'+(remaining>0?"Tu acceso está dentro del período registrado.":"El período registrado ya venció.")+'</p>':'<p class="mu">Aún no hay una vigencia de membresía registrada para esta cuenta. Los pagos pendientes de verificación no activan el contador.</p>')+'</div>';
 }
+function membershipPaidBs(p){
+ const d=p?.payment_details||{},raw=d.paidAmount??d.paid_amount??d.amount_bs??d.amountBs??d.amount_ves??d.amountVes,n=Number(raw);
+ return Number.isFinite(n)&&n>0?n:null;
+}
+function membershipMethod(p){
+ const d=p?.payment_details||{},raw=String(p?.payment_method||d.method||d.type||"").trim(),k=raw.toLowerCase();
+ if(!raw)return "No indicado";
+ if(k.includes("transfer"))return "Transferencia bancaria";
+ if(k.includes("móvil")||k.includes("movil")||k==="mobile")return "Pago móvil";
+ if(k.includes("binance"))return "Binance";
+ if(k.includes("zelle"))return "Zelle";
+ return raw;
+}
+function membershipHistoryHtml(){
+ const all=(cloudContext?.paymentHistory||[]).slice().sort((a,b)=>new Date(b.reviewed_at||b.submitted_at||0)-new Date(a.reviewed_at||a.submitted_at||0)),size=5,total=Math.max(1,Math.ceil(all.length/size));
+ G.mh=G.mh||{page:1,open:false,id:""};G.mh.page=Math.min(Math.max(1,G.mh.page||1),total);
+ const items=all.slice((G.mh.page-1)*size,G.mh.page*size),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const rows=items.map(p=>{
+  const date=p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"}):"No registrada",method=membershipMethod(p),bs=membershipPaidBs(p),local=/transferencia|pago móvil/i.test(method);
+  const product=p.payment_type==="initial"?"Pago inicial":"Membresía: "+(p.package_name||"Renovación");
+  const amount='<b>$ '+money(p.amount)+'</b>'+(local?'<br><span class="mu">Bs '+(bs===null?"No registrado":money(bs))+'</span>':"");
+  return '<tr><td>'+date+'</td><td>'+esc(product)+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+esc(method)+'</td><td>'+amount+'</td><td><button class="s" data-act="membership-receipt" data-id="'+esc(p.id)+'">Ver recibo</button></td></tr>';
+ }).join("");
+ return '<div class="card" id="membership-payment-history"><h2>Historial de pagos</h2><p class="mu">Pagos aprobados, ordenados del más reciente al más antiguo.</p>'+(items.length?'<div class="t"><table><tr><th>Fecha de validación</th><th>Producto pagado</th><th>Días acreditados</th><th>Tipo de pago</th><th>Monto cancelado</th><th>Recibo</th></tr>'+rows+'</table></div>':'<p class="mu">Todavía no hay pagos validados para esta empresa.</p>')+'<div class="btns" style="align-items:center;justify-content:space-between"><span class="mu">Página '+G.mh.page+' de '+total+' · '+all.length+' pagos</span><div><button class="s" data-act="membership-history-page" data-id="prev" '+(G.mh.page<=1?'disabled':'')+'>Anterior</button> <button class="s" data-act="membership-history-page" data-id="next" '+(G.mh.page>=total?'disabled':'')+'>Siguiente</button></div></div></div>';
+}
+function membershipReceiptMarkup(p){
+ const b=cloudContext?.business||{},d=p?.payment_details||{},bs=membershipPaidBs(p),method=membershipMethod(p),local=/transferencia|pago móvil/i.test(method),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const date=p?.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE",{dateStyle:"long",timeStyle:"short"}):"No registrada",product=p?.payment_type==="initial"?"Pago inicial":"Membresía · "+(p?.package_name||"Renovación");
+ const pairs=[["Comprobante","GTD-"+String(p?.id||"").slice(0,8).toUpperCase()],["Empresa",b.trade_name||b.legal_name||"—"],["RIF",b.rif||"—"],["Fecha de validación",date],["Producto pagado",product],["Días acreditados",Number(p?.duration_days||0)+" días"],["Tipo de pago",method],["Referencia",p?.payment_reference||d.reference||"No indicada"],["Monto en dólares","$ "+money(p?.amount)]];
+ if(local)pairs.push(["Monto pagado en bolívares",bs===null?"No registrado":"Bs "+money(bs)]);
+ return '<div class="membership-receipt-paper"><div style="text-align:center;border-bottom:2px solid #315f91;padding-bottom:14px;margin-bottom:14px"><div style="font-size:12px;letter-spacing:2px;color:#315f91;font-weight:800">GESTIONA TU DESK</div><h2 style="margin:6px 0;color:#17283b">Comprobante de pago</h2><div style="font-size:12px;color:#64748b">Registro interno de membresía</div></div>'+pairs.map(x=>'<div style="display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid #e2e8f0"><span style="color:#64748b">'+esc(x[0])+'</span><b style="text-align:right;color:#17283b">'+esc(x[1])+'</b></div>').join("")+'<p style="font-size:11px;color:#64748b;margin-top:18px">Este documento es un comprobante interno de pago. No constituye factura fiscal ni sustituye un documento fiscal.</p><div style="text-align:center;font-size:11px;color:#64748b;margin-top:18px">Gracias por tu preferencia.</div></div>';
+}
+function drawMembershipReceiptModal(){
+ const old=document.getElementById("membership-receipt-modal");if(old)old.remove();
+ if(!G.mh?.open)return;
+ const p=(cloudContext?.paymentHistory||[]).find(x=>x.id===G.mh.id);if(!p){G.mh.open=false;return}
+ const html='<div class="mo" id="membership-receipt-modal" style="z-index:100"><div class="wide" style="max-width:680px;background:var(--card)"><div class="row2" style="align-items:center"><h2>Recibo de pago</h2><span class="tag g">Validado</span></div>'+membershipReceiptMarkup(p)+'<div class="btns" style="justify-content:space-between"><button class="s" data-act="membership-receipt-back">Regresar</button><div><button class="s" data-act="membership-receipt-image">Descargar imagen</button> <button class="b" data-act="membership-receipt-print">Imprimir / Guardar PDF</button></div></div></div></div>';
+ document.body.insertAdjacentHTML("beforeend",html);
+}
+function downloadMembershipReceiptImage(p){
+ const b=cloudContext?.business||{},d=p?.payment_details||{},bs=membershipPaidBs(p),method=membershipMethod(p),local=/transferencia|pago móvil/i.test(method),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const lines=["GESTIONA TU DESK","COMPROBANTE DE PAGO","Registro interno de membresía","", "Comprobante: GTD-"+String(p.id||"").slice(0,8).toUpperCase(),"Empresa: "+(b.trade_name||b.legal_name||"—"),"RIF: "+(b.rif||"—"),"Fecha de validación: "+(p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"No registrada"),"Producto: "+(p.payment_type==="initial"?"Pago inicial":"Membresía · "+(p.package_name||"Renovación")),"Días acreditados: "+Number(p.duration_days||0),"Tipo de pago: "+method,"Referencia: "+(p.payment_reference||d.reference||"No indicada"),"Monto en dólares: $ "+money(p.amount)];
+ if(local)lines.push("Monto en bolívares: "+(bs===null?"No registrado":"Bs "+money(bs)));
+ lines.push("","Comprobante interno. No constituye factura fiscal ni sustituye documento fiscal.");
+ const c=document.createElement("canvas"),ctx=c.getContext("2d"),w=1000,pad=70,lineH=48;c.width=w;c.height=pad*2+lines.length*lineH+50;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.textBaseline="top";
+ lines.forEach((line,i)=>{ctx.font=i===0?"bold 28px Arial":i===1?"bold 34px Arial":"24px Arial";ctx.fillStyle=i<2?"#315f91":"#17283b";ctx.fillText(line,pad,pad+i*lineH,w-pad*2)});
+ c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="recibo-membresia-"+String(p.id).slice(0,8)+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)},"image/png");
+}
+function printMembershipReceipt(p){
+ const w=window.open("","_blank","width=760,height=900");if(!w){alert("El navegador bloqueó la ventana emergente. Permite las ventanas emergentes para imprimir el recibo.");return}
+ w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobante de pago</title><style>body{font:14px Arial,sans-serif;background:#fff;margin:0;padding:30px}.membership-receipt-paper{max-width:680px;margin:0 auto;padding:30px;border:1px solid #dce3ec;color:#17283b}@media print{body{padding:0}.membership-receipt-paper{border:0}}</style></head><body>'+membershipReceiptMarkup(p)+'</body></html>');
+ w.document.close();w.focus();setTimeout(()=>w.print(),350);
+}
 function vMembresia(){
  const catalog=Array.isArray(cloudContext?.packages)?cloudContext.packages:[];
  const packages=catalog.filter(p=>p&&!p.is_initial&&Number.isFinite(Number(p.price))&&Number(p.price)>=0);
@@ -1042,6 +1106,11 @@ document.addEventListener("click",async e=>{if(e.target.closest('[data-act="pay-
     await cloudLoadContext();toast(approve?"Pago aprobado. Membresía activada por 60 días.":"Pago rechazado.",true);render();
   }
   else if(a==="plan-select"){if(curUser()?.role!=="admin")return;const z=id.split("|"),url=new URL(location.href);url.searchParams.set("paymentWindow","1");url.searchParams.set("packageId",z[0]);url.searchParams.set("durationDays",z[1]);url.searchParams.set("price",z[2]);url.searchParams.set("plan",z[3]||"Renovación");const win=window.open(url.toString(),"_blank","popup=yes,width=560,height=850,resizable=yes,scrollbars=yes");if(!win){alert("El navegador bloqueó la nueva ventana. Permite las ventanas emergentes para este sitio e inténtalo otra vez.");return} }
+  else if(a==="membership-history-page"){G.mh.page=Math.max(1,(G.mh.page||1)+(id==="next"?1:-1));render()}
+  else if(a==="membership-receipt"){G.mh={page:G.mh.page||1,open:true,id};drawMembershipReceiptModal()}
+  else if(a==="membership-receipt-back"){G.mh.open=false;drawMembershipReceiptModal()}
+  else if(a==="membership-receipt-print"){const p=(cloudContext?.paymentHistory||[]).find(x=>x.id===G.mh.id);if(p)printMembershipReceipt(p)}
+  else if(a==="membership-receipt-image"){const p=(cloudContext?.paymentHistory||[]).find(x=>x.id===G.mh.id);if(p)downloadMembershipReceiptImage(p)}
   else if(a==="pay-back"){if(new URLSearchParams(location.search).get("paymentWindow")==="1"){window.close()}else{tab="membresia";render()}}
   else if(a==="legal-doc"){openLegalDoc(id)}
    else if(a==="pay-method"){G.pay.method=id;G.pay.bank=id.startsWith("extra:")?"custom":"";render()}
