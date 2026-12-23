@@ -988,7 +988,7 @@ function membershipHistoryHtml(){
  const items=all.slice((G.mh.page-1)*size,G.mh.page*size),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
  const rows=items.map(p=>{
   const date=p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE",{dateStyle:"short",timeStyle:"short"}):"No registrada",method=membershipMethod(p),bs=membershipPaidBs(p),local=/transferencia|pago móvil/i.test(method);
-  const product=p.payment_type==="initial"?"Pago inicial":"Membresía: "+(p.package_name||"Renovación");
+  const product=p.payment_type==="initial"?"Pago inicial · "+(p.package_name||"Paquete inicial"):"Membresía: "+(p.package_name||"Renovación");
   const amount='<b>$ '+money(p.amount)+'</b>'+(local?'<br><span class="mu">Bs '+(bs===null?"No registrado":money(bs))+'</span>':"");
   return '<tr><td>'+date+'</td><td>'+esc(product)+'</td><td>'+Number(p.duration_days||0)+' días</td><td>'+esc(method)+'</td><td>'+amount+'</td><td><button class="s" data-act="membership-receipt" data-id="'+esc(p.id)+'">Ver recibo</button></td></tr>';
  }).join("");
@@ -996,7 +996,7 @@ function membershipHistoryHtml(){
 }
 function membershipReceiptMarkup(p){
  const b=cloudContext?.business||{},d=p?.payment_details||{},bs=membershipPaidBs(p),method=membershipMethod(p),local=/transferencia|pago móvil/i.test(method),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
- const date=p?.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE",{dateStyle:"long",timeStyle:"short"}):"No registrada",product=p?.payment_type==="initial"?"Pago inicial":"Membresía · "+(p?.package_name||"Renovación");
+ const date=p?.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE",{dateStyle:"long",timeStyle:"short"}):"No registrada",product=p?.payment_type==="initial"?"Pago inicial · "+(p?.package_name||"Paquete inicial"):"Membresía · "+(p?.package_name||"Renovación");
  const pairs=[["Comprobante","GTD-"+String(p?.id||"").slice(0,8).toUpperCase()],["Empresa",b.trade_name||b.legal_name||"—"],["RIF",b.rif||"—"],["Fecha de validación",date],["Producto pagado",product],["Días acreditados",Number(p?.duration_days||0)+" días"],["Tipo de pago",method],["Referencia",p?.payment_reference||d.reference||"No indicada"],["Monto en dólares","$ "+money(p?.amount)]];
  if(local)pairs.push(["Monto pagado en bolívares",bs===null?"No registrado":"Bs "+money(bs)]);
  return '<div class="membership-receipt-paper"><div style="text-align:center;border-bottom:2px solid #315f91;padding-bottom:14px;margin-bottom:14px"><div style="font-size:12px;letter-spacing:2px;color:#315f91;font-weight:800">GESTIONA TU DESK</div><h2 style="margin:6px 0;color:#17283b">Comprobante de pago</h2><div style="font-size:12px;color:#64748b">Registro interno de membresía</div></div>'+pairs.map(x=>'<div style="display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid #e2e8f0"><span style="color:#64748b">'+esc(x[0])+'</span><b style="text-align:right;color:#17283b">'+esc(x[1])+'</b></div>').join("")+'<p style="font-size:11px;color:#64748b;margin-top:18px">Este documento es un comprobante interno de pago. No constituye factura fiscal ni sustituye un documento fiscal.</p><div style="text-align:center;font-size:11px;color:#64748b;margin-top:18px">Gracias por tu preferencia.</div></div>';
@@ -1010,7 +1010,7 @@ function drawMembershipReceiptModal(){
 }
 function downloadMembershipReceiptImage(p){
  const b=cloudContext?.business||{},d=p?.payment_details||{},bs=membershipPaidBs(p),method=membershipMethod(p),local=/transferencia|pago móvil/i.test(method),money=n=>Number(n||0).toLocaleString("es-VE",{minimumFractionDigits:2,maximumFractionDigits:2});
- const lines=["GESTIONA TU DESK","COMPROBANTE DE PAGO","Registro interno de membresía","", "Comprobante: GTD-"+String(p.id||"").slice(0,8).toUpperCase(),"Empresa: "+(b.trade_name||b.legal_name||"—"),"RIF: "+(b.rif||"—"),"Fecha de validación: "+(p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"No registrada"),"Producto: "+(p.payment_type==="initial"?"Pago inicial":"Membresía · "+(p.package_name||"Renovación")),"Días acreditados: "+Number(p.duration_days||0),"Tipo de pago: "+method,"Referencia: "+(p.payment_reference||d.reference||"No indicada"),"Monto en dólares: $ "+money(p.amount)];
+ const lines=["GESTIONA TU DESK","COMPROBANTE DE PAGO","Registro interno de membresía","", "Comprobante: GTD-"+String(p.id||"").slice(0,8).toUpperCase(),"Empresa: "+(b.trade_name||b.legal_name||"—"),"RIF: "+(b.rif||"—"),"Fecha de validación: "+(p.reviewed_at?new Date(p.reviewed_at).toLocaleString("es-VE"):"No registrada"),"Producto: "+(p.payment_type==="initial"?"Pago inicial · "+(p.package_name||"Paquete inicial"):"Membresía · "+(p.package_name||"Renovación")),"Días acreditados: "+Number(p.duration_days||0),"Tipo de pago: "+method,"Referencia: "+(p.payment_reference||d.reference||"No indicada"),"Monto en dólares: $ "+money(p.amount)];
  if(local)lines.push("Monto en bolívares: "+(bs===null?"No registrado":"Bs "+money(bs)));
  lines.push("","Comprobante interno. No constituye factura fiscal ni sustituye documento fiscal.");
  const c=document.createElement("canvas"),ctx=c.getContext("2d"),w=1000,pad=70,lineH=48;c.width=w;c.height=pad*2+lines.length*lineH+50;
