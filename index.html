@@ -1630,6 +1630,7 @@ async function downloadProductTemplate(){
 }
 async function importProductFile(file){
   if(!file)return;
+  if(cloudMode&&cloudSession)await cloudPullRecords();
   if(hasInitialProductImport()){alert("La carga inicial por Excel ya fue realizada. Para agregar productos nuevos, utiliza el módulo Compras.");render();return}
   const ext=(file.name.split(".").pop()||"").toLowerCase();
   if(!["xlsx","xls","csv"].includes(ext)){alert("Selecciona un archivo Excel (.xlsx, .xls) o CSV.");return}
