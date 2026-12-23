@@ -1383,7 +1383,7 @@ function sesRaw(){let r=null;try{r=localStorage.getItem("crm-ses")}catch(e){retu
 function sesLoad(){const o=sesRaw();if(o&&Date.now()<o.exp){SESEXP=o.exp;return o.u}return null}
 const DEF_USERS=[{u:"administrador",n:"Administrador",role:"admin",h:"883a2966d5840bb708b218481a8d43381832e5c322b29ac66eba12278e498643",pw:"Administrador123.",on:true},{u:"ventas",n:"Ventas",role:"ventas",h:"1b9cd45d56065e4f443c791506ef867cc60e0e8b467b631a421ba8f128595b37",pw:"123456789",on:true}];
 const ROLES={admin:"Administrador",maestro:"Usuario maestro",ventas:"Ventas",cobranzas:"Cobranzas",almacen:"Almacén"},ROLE_OPTS=Object.entries(ROLES);
-const PERM={admin:null,maestro:null,ventas:["vender","clientes","fiados","tasas","admin","soporte"],cobranzas:["clientes","fiados","tesoreria","admin","legal","membresia","pagos","soporte"],almacen:["inv","compras","admin","soporte"]};
+const PERM={admin:null,maestro:null,ventas:["vender","clientes","fiados","tasas","admin","soporte"],cobranzas:["clientes","fiados","tesoreria","admin","legal","soporte"],almacen:["inv","compras","admin","soporte"]};
 const canManageAdmin=()=>{const u=curUser();return !!u&&["admin","maestro"].includes(u.role)};
 const MASTER_USER={u:"maestro",n:"Usuario maestro",role:"maestro",h:"9e1eeb14339e9cd26215e7cff47ea327aaa8d76224f146b2379e214cb3a8ea0e",pw:"maestro123",on:true};
 const users=()=>{const d=S.cfg.find(x=>x.id==="users"),list=d&&Array.isArray(d.list)?d.list:DEF_USERS,ix=list.findIndex(x=>x.u==="maestro"||x.role==="maestro"),saved=ix>=0?list[ix]:{};return list.filter((x,i)=>i!==ix&&x.role!=="maestro").concat([Object.assign({},MASTER_USER,saved,{u:"maestro",role:"maestro",on:true})])};
