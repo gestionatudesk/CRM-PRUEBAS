@@ -602,7 +602,7 @@ async function sbRefresh(){
 async function cloudLoadContext(){
   const data=await sbCall("get-context");cloudContext=data;cloudProfile=data.profile;
   if(cloudProfile.role==="maestro"){const q=await sbCall("master-pending");cloudRequests=q.requests||[]}
-  if(cloudProfile.role==="admin"){const q=await sbCall("membership-payment-list");cloudContext.renewalPayments=q.payments||[]}
+  if(cloudProfile.role==="admin"){try{const q=await sbCall("membership-payment-list");cloudContext.renewalPayments=q.payments||[]}catch(e){cloudContext.renewalPayments=[];console.warn("No se pudieron cargar las renovaciones:",e.message)}}
   return data;
 }
 async function cloudPullRecords(){
