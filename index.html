@@ -955,6 +955,22 @@ function vMembresia(){
  const packages=catalog.filter(p=>p&&!p.is_initial&&Number.isFinite(Number(p.price))&&Number(p.price)>=0);
  const initial=catalog.find(p=>p&&p.is_initial);
  const initialPrice=initial&&Number.isFinite(Number(initial.price))?Number(initial.price):20;
+ const pending=cloudContext?.renewalPayments||[];
+ const renewalStatus=pending.length?'<div class="card"><h2>Solicitudes de pago</h2>'+pending.map(p=>'<p><b>'+esc(p.package_name||"Renovación")+'</b> · 
+ const plans=packages.map(p=>{
+  const days=Math.max(1,Number(p.duration_days)||30);
+  const months=Math.max(1,Math.round(days/30));
+  const price=Number(p.price);
+  const name=String(p.name||"Paquete de renovación");
+  const featured=days===180?" featured":"";
+  const description=String(p.description||("Acceso por "+days+" días."));
+  return '<button type="button" class="plan-item'+featured+'" data-act="plan-select" data-id="'+esc(p.id)+'|'+days+'|'+price.toFixed(2)+'|'+esc(name)+'"><h3>'+esc(name.replace(/^Renovación\s*/i,""))+'</h3><div class="plan-price">$'+price.toFixed(2)+'</div><p>'+esc(description)+'</p><span class="legal-pill">Elegir plan</span></button>';
+ }).join("");
+ return membershipStatusHtml()+renewalStatus+
+ '<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago inicial de $'+initialPrice.toFixed(2)+', e incluye '+(initial?Number(initial.duration_days)||60:60)+' días de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>'+
+ '<div class="card"><h2>Planes de renovación</h2><div class="plans-grid">'+(plans||'<p class="mu">No hay paquetes de renovación activos en este momento.</p>')+'</div><p class="mu" style="margin-top:12px">Los planes se pagan por adelantado. El medio de pago, moneda efectiva, impuestos y comisiones aplicables deben informarse antes de confirmar la compra.</p></div>';
+}+Number(p.amount||0).toFixed(2)+' · '+(p.status==="rejected"?"Pago rechazado":"En validación")+(p.rejection_reason?' · '+esc(p.rejection_reason):"")+'</p>').join("")+'</div>':'';
+
  const plans=packages.map(p=>{
   const days=Math.max(1,Number(p.duration_days)||30);
   const months=Math.max(1,Math.round(days/30));
@@ -1590,6 +1606,7 @@ try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawThe
 window.addEventListener("popstate",()=>{if(G.d&&G.d.open){G.d.open=false;drawModal()}else if(G.pv&&G.pv.open){G.pv.open=false;drawModal()}else if(G.cc&&G.cc.open){G.cc.open=false;drawModal()}});
 const toastEl=$("#toast");let toastStart=null;toastEl.addEventListener("touchstart",e=>{const t=e.touches&&e.touches[0];if(t)toastStart={x:t.clientX,y:t.clientY}},{passive:true});toastEl.addEventListener("touchend",e=>{if(!toastStart)return;const t=e.changedTouches&&e.changedTouches[0];if(t&&Math.hypot(t.clientX-toastStart.x,t.clientY-toastStart.y)>55){toastEl.hidden=true;clearTimeout(tT)}toastStart=null},{passive:true});toastEl.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")toastStart={x:e.clientX,y:e.clientY}});toastEl.addEventListener("pointerup",e=>{if(e.pointerType==="touch"&&toastStart&&Math.hypot(e.clientX-toastStart.x,e.clientY-toastStart.y)>55){toastEl.hidden=true;clearTimeout(tT)}toastStart=null});
 window.addEventListener("focus",()=>{if(tab==="soporte"&&cloudSession)loadSupportTickets()});
+window.addEventListener("message",async e=>{if(e.data?.type==="gtd-membership-payment-submitted"&&cloudSession){try{await cloudLoadContext();tab="membresia";render()}catch(err){toast(err.message,false)}}});
 setInterval(()=>{if(tab==="soporte"&&cloudSession)loadSupportTickets()},30000);
 init();
 </script>
