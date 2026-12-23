@@ -655,7 +655,16 @@ async function init(){applyTheme();try{cloudState=await sbCall("state",{},false)
 function render(){
   if(!cloudProfile){$("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML=cloudError?'<div class="card"><h2>No se pudo conectar</h2><p>'+esc(cloudError)+'</p><button class="b" data-act="retry-cloud">Reintentar</button></div>':cloudScreenHtml();drawModal();return}
   const cu=curUser();
-  if(cu.role!=="maestro"&&(!cloudContext.membership||cloudContext.membership.status!=="active"||!cloudContext.membership.expires_at||new Date(cloudContext.membership.expires_at).getTime()<=Date.now())){$("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML=vOnboarding();drawModal();return}
+  if(cu.role!=="maestro"&&(!cloudContext.membership||cloudContext.membership.status!=="active"||!cloudContext.membership.expires_at||new Date(cloudContext.membership.expires_at).getTime()<=Date.now())){
+   const expired=cloudContext.membership&&cloudContext.membership.expires_at&&new Date(cloudContext.membership.expires_at).getTime()<=Date.now();
+   if(cu.role==="admin"&&cloudContext.business&&expired){
+    $("#nav").style.display="";$("#rt").style.display="";$("main h1").style.display="";
+    $("#rt").innerHTML='Usuario: <b>'+esc(cu.n)+'</b> · Empresa: <b>'+esc(cloudContext.business.trade_name||cloudContext.business.legal_name||"")+'</b> · Membresía vencida <button class="s" data-act="logout">Cerrar sesión</button>';
+    $("#nav").innerHTML='<button class="on" data-act="tab" data-id="membresia">Membresía</button>';
+    tab="membresia";$("#v").innerHTML=vMembresia();drawModal();drawSupportTicketModal();return;
+   }
+   $("#nav").innerHTML="";$("#rt").innerHTML="";$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML=vOnboarding();drawModal();return
+  }
   const paymentWindow=new URLSearchParams(location.search).get("paymentWindow")==="1";
   if(paymentWindow){const qs=new URLSearchParams(location.search);G.pay.packageId=qs.get("packageId")||"";G.pay.plan=qs.get("plan")||"";G.pay.durationDays=Number(qs.get("durationDays")||0);G.pay.price=Number(qs.get("price")||0);document.body.classList.add("payment-window");$("#nav").style.display="none";$("#rt").style.display="none";$("main h1").style.display="none";$("#v").innerHTML='<div class="member-hero"><span class="legal-pill">Membresía</span><h2>Pago de membresía</h2><p class="mu">Completa el pago del plan seleccionado.</p></div>'+vPagos();drawModal();return}
   $("#nav").style.display="";$("#rt").style.display="";
