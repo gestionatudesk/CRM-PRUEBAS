@@ -950,19 +950,23 @@ function membershipStatusHtml(){
  return '<div class="card member-countdown"><h2>Vigencia de tu membresía</h2>'+(end?'<p><b>'+remaining+'</b> días restantes · Vence el '+end.toLocaleDateString("es-VE")+(start?' · Inició el '+start.toLocaleDateString("es-VE"):'')+'</p><div style="height:14px;border-radius:20px;background:var(--bd);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#18a66a,#39c7a0);border-radius:20px"></div></div><p class="mu">'+(remaining>0?"Tu acceso está dentro del período registrado.":"El período registrado ya venció.")+'</p>':'<p class="mu">Aún no hay una vigencia de membresía registrada para esta cuenta. Los pagos pendientes de verificación no activan el contador.</p>')+'</div>';
 }
 function vMembresia(){
- const packages=(cloudContext?.packages||[]).filter(p=>!p.is_initial);
- const initial=(cloudContext?.packages||[]).find(p=>p.is_initial);
- const initialPrice=initial?Number(initial.price):20;
+ const catalog=Array.isArray(cloudContext?.packages)?cloudContext.packages:[];
+ const packages=catalog.filter(p=>p&&!p.is_initial&&Number.isFinite(Number(p.price))&&Number(p.price)>=0);
+ const initial=catalog.find(p=>p&&p.is_initial);
+ const initialPrice=initial&&Number.isFinite(Number(initial.price))?Number(initial.price):20;
  const plans=packages.map(p=>{
-  const months=Math.max(1,Math.round(Number(p.duration_days)/30));
-  const featured=Number(p.duration_days)===180?" featured":"";
-  return '<button type="button" class="plan-item'+featured+'" data-act="plan-select" data-id="'+months+'|'+Number(p.price).toFixed(2)+'"><h3>'+esc(p.name.replace(/^Renovación\s*/i,""))+'</h3><div class="plan-price">$'+Number(p.price).toFixed(2)+'</div><p>'+esc(p.description||("Acceso por "+p.duration_days+" días."))+'</p><span class="legal-pill">Elegir plan</span></button>';
+  const days=Math.max(1,Number(p.duration_days)||30);
+  const months=Math.max(1,Math.round(days/30));
+  const price=Number(p.price);
+  const name=String(p.name||"Paquete de renovación");
+  const featured=days===180?" featured":"";
+  const description=String(p.description||("Acceso por "+days+" días."));
+  return '<button type="button" class="plan-item'+featured+'" data-act="plan-select" data-id="'+months+'|'+price.toFixed(2)+'"><h3>'+esc(name.replace(/^Renovación\s*/i,""))+'</h3><div class="plan-price">$'+price.toFixed(2)+'</div><p>'+esc(description)+'</p><span class="legal-pill">Elegir plan</span></button>';
  }).join("");
- return membershipStatusHtml()+'<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago inicial de $'+initialPrice.toFixed(2)+', e incluye '+(initial?initial.duration_days:60)+' días de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>'+
- '<div class="card"><h2>Planes de renovación</h2><div class="plans-grid">'+(plans||'<p class="mu">No hay paquetes de renovación activos en este momento.</p>')+'</div><p class="mu" style="margin-top:12px">Los planes se pagan por adelantado. El medio de pago, moneda efectiva, impuestos y comisiones aplicables deben informarse antes de confirmar la compra.</p></div>'+
- tail.replace('Fijar el monto exacto del pago inicial de incorporación ($20–$30).','Mantener actualizado el catálogo central de paquetes y precios.');
+ return membershipStatusHtml()+
+ '<div class="member-hero"><span class="legal-pill">Planes y beneficios</span><h2 style="font-size:22px;margin:8px 0">Membresía de la plataforma</h2><p class="mu">Planes prepagados para mantener activo el acceso al sistema. Los importes se muestran como referencia en dólares estadounidenses.</p><div class="legal-note">La primera contratación contempla un pago inicial de $'+initialPrice.toFixed(2)+', e incluye '+(initial?Number(initial.duration_days)||60:60)+' días de uso y el inicio del período de 12 meses de beneficios personalizados.</div></div>'+
+ '<div class="card"><h2>Planes de renovación</h2><div class="plans-grid">'+(plans||'<p class="mu">No hay paquetes de renovación activos en este momento.</p>')+'</div><p class="mu" style="margin-top:12px">Los planes se pagan por adelantado. El medio de pago, moneda efectiva, impuestos y comisiones aplicables deben informarse antes de confirmar la compra.</p></div>';
 }
-
 function supportStatusLabel(status){return status==="closed"?"Ticket cerrado":status==="attended"?"Atendido":"Recibido";}
 function vSoporte(){
  const cu=curUser(),tickets=supportTicketsCache||[],selected=tickets.find(t=>t.id===supportSelectedId);
