@@ -1,6 +1,6 @@
 {
-  "exportado": "2026-12-22T19:38:20.783Z",
-  "pub": "2026-12-22T19:38:20.783Z",
+  "exportado": "2026-12-26T00:33:25.017Z",
+  "pub": "2026-12-26T00:33:25.017Z",
   "tomb": [
     "mwb9kip71c64",
     "mwcqs857mhlp",
@@ -78,7 +78,8 @@
     "mxywt08pfu27",
     "mxywt094mnos",
     "mxywt07wnc5e",
-    "mxywt08zf3t9"
+    "mxywt08zf3t9",
+    "my3oansktnjz"
   ],
   "alias": {
     "mway0iee4nbs": "mwapl6pmws6z",
@@ -2893,6 +2894,74 @@
       "mo": 560,
       "tc": 1020.8799999999999,
       "u": 1797904654666
+    },
+    {
+      "id": "mxz78lh1w5v5",
+      "cod": "V000076",
+      "f": "2026-12-22T21:11:41.101Z",
+      "cid": "mwcbgrjjghvk",
+      "cn": "Yuri planta EDF 1",
+      "items": [
+        {
+          "pid": "mwapl6s2o0kx",
+          "n": "Pall Mall",
+          "pres": "u",
+          "q": 5,
+          "units": 5,
+          "pr": 80,
+          "pn": 80,
+          "dc": 0,
+          "iva": false,
+          "cb": 188.63549744897955
+        }
+      ],
+      "total": 400,
+      "cb": 188.63549744897955,
+      "cr": true,
+      "pay": [],
+      "to": 948.46,
+      "tb": 1075.05,
+      "tv": 1011.755,
+      "anu": false,
+      "registradoPor": "Viviana",
+      "registradoPorUsuario": "ventas",
+      "u": 1797973901749
+    },
+    {
+      "id": "my3o90alw57w",
+      "cod": "V000077",
+      "f": "2026-12-26T00:18:58.206Z",
+      "cid": "mwb7w3kf1b6x",
+      "cn": "Zulay EDF 3",
+      "items": [
+        {
+          "pid": "mwapl6qs9qeo",
+          "n": "Lucky Nova",
+          "pres": "u",
+          "q": 2,
+          "units": 2,
+          "pr": 250,
+          "pn": 250,
+          "dc": 0,
+          "iva": false,
+          "cb": 0
+        }
+      ],
+      "total": 500,
+      "cb": 0,
+      "cr": false,
+      "pay": [],
+      "to": 948.46,
+      "tb": 1075.05,
+      "tv": 1011.755,
+      "anu": false,
+      "registradoPor": "Maestro",
+      "registradoPorUsuario": "maestro",
+      "pt": "efb",
+      "mon": "BS",
+      "mo": 500,
+      "tc": 1011.755,
+      "u": 1798244339134
     }
   ],
   "cli": [
@@ -3138,6 +3207,33 @@
       "src": "efb",
       "mon": "BS",
       "u": 1797902892339
+    },
+    {
+      "id": "mxziparjxd83",
+      "f": "2026-12-23T02:32:36.798Z",
+      "m": 3500,
+      "c": "Compra ronnpara hacer ponche",
+      "src": "pm",
+      "mon": "BS",
+      "u": 1797993156799
+    },
+    {
+      "id": "my3oa1bbe6oo",
+      "f": "2026-12-24T16:00:00.000Z",
+      "m": 1600,
+      "c": "Uso para efectivo en navidad",
+      "src": "efb",
+      "mon": "BS",
+      "u": 1798244387111
+    },
+    {
+      "id": "my3obh607rhr",
+      "f": "2026-12-26T00:20:54.312Z",
+      "m": 1386.55,
+      "c": "Uso de efectivo para regresarme a casa navidad",
+      "src": "pm",
+      "mon": "BS",
+      "u": 1798244454312
     }
   ],
   "repo": [
