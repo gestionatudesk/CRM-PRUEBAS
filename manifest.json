@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "CRM GestionaTuDesk - Pruebas",
+  "short_name": "GTD Pruebas",
+  "description": "Sistema de gestión comercial para clientes en pruebas.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#087cf0",
+  "icons": [
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
