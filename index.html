@@ -1828,7 +1828,7 @@ document.addEventListener("submit",async e=>{
    else form.reset();
   }
  }catch(err){
-  if(feedback)feedback.textContent=err.message==="email_delivery_unavailable"?"El servicio de correo no pudo entregar el mensaje.":err.message==="recovery_code_invalid"?"El código es incorrecto o venció. Solicita uno nuevo.":err.message==="email_service_not_configured"?"El servicio de correo no está configurado.":err.message==="password_update_failed"?"No se pudo actualizar la contraseña. Inténtalo nuevamente.":err.message;
+  if(feedback)feedback.textContent=err.message==="email_delivery_unavailable"?"El servicio de correo no pudo entregar el mensaje.":err.message==="recovery_code_invalid"?"El código es incorrecto o venció. Solicita uno nuevo.":err.message==="email_service_not_configured"?"El servicio de correo no está configurado con un remitente verificado.":err.message==="email_delivery_failed"?"El proveedor rechazó el correo. Revisa la configuración del remitente y vuelve a intentarlo.":err.message==="password_update_failed"?"No se pudo actualizar la contraseña. Inténtalo nuevamente.":err.message;
  }finally{if(button){button.disabled=false;button.textContent=original}}
 });
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t.dataset&&t.dataset.g==="lg"){const b=document.querySelector('[data-act="login"]');if(b)b.click()}});
